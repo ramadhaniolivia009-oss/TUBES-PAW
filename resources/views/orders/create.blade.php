@@ -6,17 +6,17 @@
     <title>Pembayaran — Moods Station</title>
     <style>
         :root {
-            --brand: #0a4f4a;
-            --brand-dark: #073b37;
+            --brand: #054c46;
+            --brand-dark: #033833;
             --bg-outer: #3d3e3c;
             --surface: #ffffff;
-            --surface-soft: #f2f3f2;
-            --border: #dfe3e2;
-            --text: #181a19;
+            --surface-soft: #f2f3f4;
+            --border: #dfe2e5;
+            --text: #141615;
             --muted: #6e7370;
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -178,7 +178,7 @@
         }
 
         .item-list {
-            border-top: 1px solid var(--border);
+            border-top: 1px solid #eceeed;
             margin-bottom: 16px;
         }
 
@@ -186,7 +186,7 @@
             display: flex;
             gap: 12px;
             padding: 14px 0;
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid #eceeed;
             align-items: flex-start;
         }
 
@@ -280,6 +280,16 @@
             display: block;
         }
 
+        .note-input-wrap input {
+            width: 100%;
+            margin-top: 6px;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-size: 12px;
+        }
+
+        /* Card Metode Pembayaran Mandiri sesuai desain */
         .payment-select-box {
             position: relative;
             margin-bottom: 18px;
@@ -287,34 +297,88 @@
 
         .payment-select {
             width: 100%;
-            background: var(--surface-soft);
+            height: 54px;
+            background: #f2f3f4;
             border: 1px solid transparent;
             border-radius: 10px;
-            padding: 11px 14px;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text);
+            padding: 0 42px 0 84px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #4f5352;
+            letter-spacing: 0.2px;
+            appearance: none;
+            -webkit-appearance: none;
             cursor: pointer;
+            outline: none;
+        }
+
+        .mandiri-visual-badge {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 30px;
+            background: #003d79;
+            border-radius: 5px;
+            padding: 3px 5px 2px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .mandiri-wave {
+            width: 34px;
+            height: 8px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .mandiri-word {
+            color: #ffffff;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            line-height: 1;
+            margin-bottom: 1px;
+        }
+
+        .payment-chevron {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: #181a19;
+            pointer-events: none;
         }
 
         .summary-rows {
-            border-top: 1px solid var(--border);
-            padding-top: 12px;
-            margin-bottom: 18px;
-            font-size: 12.5px;
+            padding-top: 4px;
+            margin-bottom: 20px;
+            font-size: 13px;
         }
 
         .summary-row {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 7px;
-            color: var(--muted);
+            align-items: center;
+            padding-bottom: 10px;
+            color: #3d4140;
+        }
+
+        .summary-row.discount-row {
+            border-bottom: 1px solid #eceeed;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
         }
 
         .summary-row.total {
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px solid var(--border);
+            padding-top: 2px;
             color: var(--text);
             font-size: 13.5px;
             font-weight: 700;
@@ -327,7 +391,7 @@
             border: none;
             border-radius: 999px;
             padding: 13px 18px;
-            font-size: 14px;
+            font-size: 14.5px;
             font-weight: 700;
             cursor: pointer;
         }
@@ -349,12 +413,42 @@
 </head>
 <body>
 @php
+    $defaultImage = asset('images/menu/Americano.png');
+
+    $resolveImageUrl = function ($rawImage) use ($defaultImage) {
+        if (!is_string($rawImage) || trim($rawImage) === '') {
+            return $defaultImage;
+        }
+
+        $path = trim(str_replace('\\', '/', $rawImage));
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        $path = ltrim($path, '/');
+
+        if (str_starts_with($path, 'public/')) {
+            $path = substr($path, strlen('public/'));
+        }
+
+        if (!str_starts_with($path, 'images/menu/')) {
+            if (str_starts_with($path, 'images/')) {
+                $path = 'images/menu/' . substr($path, strlen('images/'));
+            } else {
+                $path = 'images/menu/' . $path;
+            }
+        }
+
+        return asset($path);
+    };
+
     $items = !empty($cartItems) ? $cartItems : [
         [
             'product_id' => 1,
             'item_name' => 'Americano',
             'variant' => 'Iced/ Hot',
-            'image' => asset('images/americano.png'),
+            'image' => $defaultImage,
             'unit_price' => 18600,
             'quantity' => 1,
         ],
@@ -362,7 +456,7 @@
             'product_id' => 2,
             'item_name' => 'Americano',
             'variant' => 'Iced/ Hot',
-            'image' => asset('images/americano.png'),
+            'image' => $defaultImage,
             'unit_price' => 18600,
             'quantity' => 1,
         ],
@@ -452,11 +546,16 @@
                     $variant = $item['variant'] ?? 'Iced/ Hot';
                     $price = (int) ($item['unit_price'] ?? 18600);
                     $qty = (int) ($item['quantity'] ?? 1);
-                    $thumb = $item['image'] ?? asset('images/americano.png');
+                    $thumb = $resolveImageUrl($item['image'] ?? null);
                     $itemNote = old("manual_items.$index.note", $item['note'] ?? '');
                 @endphp
                 <div class="order-item" data-index="{{ $index }}" data-price="{{ $price }}">
-                    <img src="{{ $thumb }}" alt="{{ $name }}" class="item-thumb" onerror="this.style.display='none'">
+                    <img
+                        src="{{ $thumb }}"
+                        alt="{{ $name }}"
+                        class="item-thumb"
+                        onerror="this.onerror=null;this.src='{{ $defaultImage }}';"
+                    >
 
                     <div class="item-body">
                         <div class="item-top">
@@ -472,7 +571,7 @@
                             </div>
                         </div>
 
-                        <p class="item-price">Rp {{ number_format($price, 0, ',', '.') }}</p>
+                        <p class="item-price">Rp. {{ number_format($price, 0, ',', '.') }}</p>
 
                         <button type="button" class="note-trigger" data-note-toggle="{{ $index }}">
                             &#128196; Tambahkan Catatan
@@ -484,7 +583,6 @@
                                 name="manual_items[{{ $index }}][note]"
                                 value="{{ $itemNote }}"
                                 placeholder="Contoh: less ice, no sugar"
-                                style="width: 100%; margin-top: 6px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; font-size: 12px;"
                             >
                         </div>
 
@@ -500,9 +598,16 @@
 
         <p class="section-title">Metode Pembayaran</p>
         <div class="payment-select-box">
+            <div class="mandiri-visual-badge" aria-hidden="true">
+                <svg class="mandiri-wave" viewBox="0 0 40 10" fill="none">
+                    <path d="M2 7.5C6.5 2 11 2 15.5 7C20 11.5 24.5 2 29.5 2.5C33.5 2.8 36.2 5.2 38 7.5" stroke="#f7b500" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+                <span class="mandiri-word">mandiri</span>
+            </div>
+
             <select name="payment_method" id="payment_method" class="payment-select" aria-label="Metode Pembayaran">
                 <option value="mandiri_2143" @selected(old('payment_method', 'mandiri_2143') === 'mandiri_2143')>
-                    Mandiri &nbsp; **** **** **** 2143
+                    **** **** **** 2143
                 </option>
                 <option value="qris" @selected(old('payment_method') === 'qris')>
                     QRIS Instant Payment
@@ -511,20 +616,24 @@
                     Tunai / Kasir
                 </option>
             </select>
+
+            <svg class="payment-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5.5 8L10 12.5L14.5 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
         </div>
 
         <div class="summary-rows">
             <div class="summary-row">
                 <span id="subtotal-label">Subtotal ({{ collect($items)->sum('quantity') }} item)</span>
-                <span id="subtotal-value">Rp 0</span>
+                <span id="subtotal-value">Rp. 0</span>
             </div>
-            <div class="summary-row">
+            <div class="summary-row discount-row">
                 <span>Diskon</span>
-                <span id="discount-value">Rp 0</span>
+                <span id="discount-value">Rp. 0</span>
             </div>
             <div class="summary-row total">
                 <span>Total Pembayaran</span>
-                <span id="total-value">Rp 0</span>
+                <span id="total-value">Rp. 0</span>
             </div>
         </div>
 
@@ -534,7 +643,7 @@
 
 <script>
     (function () {
-        const formatRupiah = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        const formatRupiah = (num) => 'Rp. ' + Number(num || 0).toLocaleString('id-ID');
 
         const modeRadios = document.querySelectorAll('input[name="order_mode"]');
         const tabTakeAway = document.getElementById('tab-take-away');
@@ -572,12 +681,18 @@
         if (toggleEditBtn && editPanel) {
             toggleEditBtn.addEventListener('click', function () {
                 editPanel.classList.toggle('open');
-                if (labelInput && labelPreview) {
-                    labelPreview.textContent = labelInput.value;
-                }
-                if (addressInput && addressPreview) {
-                    addressPreview.textContent = addressInput.value;
-                }
+            });
+        }
+
+        if (labelInput && labelPreview) {
+            labelInput.addEventListener('input', function () {
+                labelPreview.textContent = this.value;
+            });
+        }
+
+        if (addressInput && addressPreview) {
+            addressInput.addEventListener('input', function () {
+                addressPreview.textContent = this.value;
             });
         }
 
