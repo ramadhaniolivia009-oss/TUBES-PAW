@@ -1,120 +1,327 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informasi — Moods Station</title>
+    <style>
+        :root {
+            --brand: #054c46;
+            --brand-hover: #043934;
+            --bg-outer: #3d3e3c;
+            --surface: #ffffff;
+            --card-soft: #f2f3f4;
+            --border: #dfe2e5;
+            --text: #111312;
+            --label: #2c2f2e;
+            --muted: #9a9ea3;
+        }
 
-@section('title', 'Status Pesanan ' . $order->order_code)
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
 
-@section('content')
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg-outer);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+        }
+
+        .phone-shell {
+            width: 100%;
+            max-width: 414px;
+            min-height: 100vh;
+            background: var(--surface);
+            padding: 22px 20px 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-form {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 26px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 22px;
+            line-height: 1;
+            padding: 2px 6px 2px 0;
+        }
+
+        .page-title {
+            flex: 1;
+            text-align: center;
+            margin: 0;
+            margin-right: 26px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .section-heading {
+            font-size: 14px;
+            font-weight: 700;
+            margin: 0 0 14px;
+            color: var(--text);
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--label);
+            margin-bottom: 6px;
+        }
+
+        .input-control {
+            width: 100%;
+            height: 40px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 13.5px;
+            font-family: inherit;
+            color: var(--text);
+            background: #ffffff;
+            outline: none;
+        }
+
+        .input-control:focus {
+            border-color: var(--brand);
+        }
+
+        .summary-block {
+            margin-top: 12px;
+            margin-bottom: 24px;
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 13.5px;
+        }
+
+        .summary-line .label {
+            color: #383b3a;
+        }
+
+        .summary-line .value {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .payment-card {
+            background: var(--card-soft);
+            border-radius: 10px;
+            padding: 15px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+
+        .mandiri-badge {
+            background: #003d79;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 12.5px;
+            letter-spacing: -0.3px;
+            padding: 6px 10px 8px;
+            border-radius: 5px;
+            line-height: 1;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .mandiri-badge::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3.5px;
+            background: #f5a623;
+        }
+
+        .card-masked {
+            font-size: 13px;
+            color: #555958;
+            letter-spacing: 0.3px;
+        }
+
+        .payment-note {
+            margin: 0;
+            font-size: 12px;
+            line-height: 1.45;
+            color: var(--muted);
+        }
+
+        .submit-wrap {
+            margin-top: auto;
+            padding-top: 32px;
+        }
+
+        .btn-continue {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 999px;
+            background: var(--brand);
+            color: #ffffff;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-continue:hover {
+            background: var(--brand-hover);
+        }
+
+        .flash-success {
+            background: #eefaf4;
+            border: 1px solid #bce8d0;
+            color: #145333;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            margin-bottom: 14px;
+        }
+    </style>
+</head>
+<body>
 @php
-    $steps = [
-        'diterima' => 'Diterima',
-        'disiapkan' => 'Disiapkan',
-        'siap_diantar' => 'Siap diantar',
-    ];
+    $orderObj = $order ?? null;
+
+    $customerName = old(
+        'customer_name',
+        data_get($orderObj, 'customer_name')
+            ?? data_get($orderObj, 'name')
+            ?? ''
+    );
+
+    $customerWa = old(
+        'customer_whatsapp',
+        data_get($orderObj, 'customer_whatsapp')
+            ?? data_get($orderObj, 'whatsapp')
+            ?? data_get($orderObj, 'phone')
+            ?? ''
+    );
+
+    $customerEmail = old(
+        'customer_email',
+        data_get($orderObj, 'customer_email')
+            ?? data_get($orderObj, 'email')
+            ?? ''
+    );
+
+    $rawTotal = data_get($orderObj, 'total_amount')
+        ?? data_get($orderObj, 'total_price')
+        ?? data_get($orderObj, 'total')
+        ?? $totalAmount
+        ?? 41600;
+
+    $totalAmount = (int) $rawTotal;
+    $estimatedTime = $estimatedTime ?? data_get($orderObj, 'estimated_time') ?? '10 - 15 menit';
+    $maskedCard = $maskedCard ?? '**** **** **** 2143';
+
+    $nextAction = \Illuminate\Support\Facades\Route::has('orders.index')
+        ? route('orders.index')
+        : url('/orders');
 @endphp
 
-<div class="topbar">
-    <div>
-        <h1>Pesanan #{{ $order->order_code }}</h1>
-        <p class="muted">
-            Tanggal & Jam: {{ optional($order->ordered_at ?? $order->created_at)->format('d M Y, H:i:s') }} ·
-            Status: <strong>{{ strtoupper(str_replace('_', ' ', $order->status)) }}</strong>
-        </p>
-    </div>
-    <div class="actions">
-        <a class="btn" href="{{ route('orders.index') }}">Daftar Pesanan</a>
-        <a class="btn" href="{{ route('kitchen.orders.index') }}">Panel Dapur</a>
-        <form action="{{ route('orders.destroy', $order) }}" method="POST" onsubmit="return confirm('Batalkan / hapus pesanan ini?')">
-            @csrf
-            @method('DELETE')
-            <button class="btn btn-danger" type="submit">Batalkan / Hapus</button>
-        </form>
-    </div>
-</div>
+<div class="phone-shell">
+    <form action="{{ $nextAction }}" method="GET" class="info-form">
+        <div class="top-bar">
+            <a href="{{ \Illuminate\Support\Facades\Route::has('orders.create') ? route('orders.create') : url('/orders/checkout') }}" class="back-link" aria-label="Kembali">&#8592;</a>
+            <h1 class="page-title">Informasi</h1>
+        </div>
 
-<div class="card">
-    <h3>Stepper Status Pemesanan</h3>
-    <ol class="actions" style="list-style: none; padding: 0;">
-        @foreach ($steps as $key => $label)
-            <li class="btn {{ $order->status === $key ? 'btn-primary' : '' }}">
-                {{ $loop->iteration }}. {{ $label }}
-            </li>
-        @endforeach
-    </ol>
-</div>
+        @if (session('success'))
+            <div class="flash-success">{{ session('success') }}</div>
+        @endif
 
-<div class="card">
-    <h3>Informasi Pelanggan & Layanan</h3>
-    <p><strong>Nama:</strong> {{ $order->customer_name }} | <strong>No. WA:</strong> {{ $order->customer_whatsapp }} | <strong>Email:</strong> {{ $order->customer_email }}</p>
-    <p><strong>Tipe Layanan:</strong> {{ strtoupper(str_replace('_', ' ', $order->service_type)) }}</p>
-    @if ($order->table_number)
-        <p><strong>No. Meja:</strong> {{ $order->table_number }}</p>
-    @endif
-    @if ($order->delivery_address)
-        <p><strong>Alamat Delivery:</strong> {{ $order->delivery_address }}</p>
-    @endif
-    @if ($order->pickup_time)
-        <p><strong>Jam Pick Up:</strong> {{ $order->pickup_time }}</p>
-    @endif
-    @if ($order->notes)
-        <p><strong>Catatan:</strong> {{ $order->notes }}</p>
-    @endif
-</div>
+        <p class="section-heading">Informasi Diri &amp; Pembayaran</p>
 
-<div class="card">
-    <h3>Item Pesanan</h3>
-    @if ($order->canEditItems())
-        <form action="{{ route('orders.items.update', $order) }}" method="POST">
-            @csrf
-            @method('PATCH')
-            <table>
-                <thead>
-                    <tr>
-                        <th>Item</th>
-                        <th>Harga Satuan</th>
-                        <th>Kuantitas (0 untuk hapus)</th>
-                        <th>Subtotal</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($order->items as $item)
-                        <tr>
-                            <td>{{ $item->item_name }}</td>
-                            <td>Rp {{ number_format($item->unit_price, 0, ',', '.') }}</td>
-                            <td>
-                                <input type="number" min="0" max="100" name="items[{{ $item->id }}][quantity]" value="{{ old("items.{$item->id}.quantity", $item->quantity) }}">
-                            </td>
-                            <td>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-            <div style="margin-top: 14px;">
-                <button class="btn btn-primary" type="submit">Simpan Perubahan Item</button>
+        <div class="input-group">
+            <label for="customer_name">Nama</label>
+            <input
+                type="text"
+                id="customer_name"
+                name="customer_name"
+                class="input-control"
+                value="{{ $customerName }}"
+            >
+        </div>
+
+        <div class="input-group">
+            <label for="customer_whatsapp">No. WA</label>
+            <input
+                type="text"
+                id="customer_whatsapp"
+                name="customer_whatsapp"
+                class="input-control"
+                value="{{ $customerWa }}"
+            >
+        </div>
+
+        <div class="input-group">
+            <label for="customer_email">Email</label>
+            <input
+                type="email"
+                id="customer_email"
+                name="customer_email"
+                class="input-control"
+                value="{{ $customerEmail }}"
+            >
+        </div>
+
+        <div class="summary-block">
+            <p class="section-heading">Rincian Pembayaran</p>
+            <div class="summary-line">
+                <span class="label">Total</span>
+                <span class="value">Rp. {{ number_format($totalAmount, 0, ',', '.') }}</span>
             </div>
-        </form>
-    @else
-        <table>
-            <thead>
-                <tr>
-                    <th>Item</th>
-                    <th>Harga Satuan</th>
-                    <th>Kuantitas</th>
-                    <th>Subtotal</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($order->items as $item)
-                    <tr>
-                        <td>{{ $item->item_name }}</td>
-                        <td>Rp {{ number_format($item->unit_price, 0, ',', '.') }}</td>
-                        <td>{{ $item->quantity }}</td>
-                        <td>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-        <p class="muted" style="margin-top: 10px;">Item tidak dapat diubah karena pesanan sudah diproses dapur atau dibatalkan.</p>
-    @endif
+            <div class="summary-line">
+                <span class="label">Estimasi Waktu</span>
+                <span class="value">{{ $estimatedTime }}</span>
+            </div>
+        </div>
 
-    <p style="margin-top: 16px;"><strong>Total: Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong></p>
+        <div>
+            <p class="section-heading">Metode Pembayaran</p>
+            <div class="payment-card">
+                <span class="mandiri-badge">mandiri</span>
+                <span class="card-masked">{{ $maskedCard }}</span>
+            </div>
+            <p class="payment-note">
+                Pastikan metode pembayaran yang dipilih sudah benar sebelum melanjutkan transaksi.
+            </p>
+        </div>
+
+        <div class="submit-wrap">
+            <button type="submit" class="btn-continue">Lanjutkan</button>
+        </div>
+    </form>
 </div>
-@endsection
+</body>
+</html>
