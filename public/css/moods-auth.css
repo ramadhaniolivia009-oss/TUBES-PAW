@@ -204,3 +204,13 @@
   color: #111827;
   cursor: pointer;
 }
+
+/* MILESTONE 5 - HALAMAN 7 */
+.ms-splash-wrap {
+    text-align: center;
+    padding: 20px 8px;
+}
+
+.ms-splash-cta {
+    margin-top: 28px;
+}
