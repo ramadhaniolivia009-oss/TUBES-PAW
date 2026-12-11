@@ -6,8 +6,8 @@ return [
 
     'admin_company_domain' => '@moodstation_cafe.com',
     'locked_company_emails' => [
-        'hello@moodsstation.local',
-        'admin-company@moodsstation.local',
+        'hello@moodstation.local',
+        'admin-company@moodstation.local',
     ],
     'locked_password_prefix' => 'LOCKED_',
 
