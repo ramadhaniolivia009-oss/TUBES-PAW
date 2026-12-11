@@ -138,3 +138,69 @@
   margin-bottom: 10px;
   cursor: pointer;
 }
+
+
+.ms-greeting-orange {
+  color: #f26a21;
+  font-weight: 700;
+  font-size: 20px;
+  margin: 0 0 4px;
+}
+
+.ms-link-orange {
+  color: #f26a21;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-block;
+  margin-top: 6px;
+}
+
+.ms-back-btn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0 0 14px;
+  color: #111827;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.ms-phone-box {
+  display: flex;
+  align-items: center;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 18px;
+  gap: 8px;
+}
+
+.ms-phone-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+}
+
+.ms-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: #f9fafb;
+  padding: 12px;
+  border-radius: 14px;
+  margin-top: 22px;
+}
+
+.ms-key {
+  background: #ffffff;
+  border: 1px solid #f3f4f6;
+  border-radius: 8px;
+  padding: 12px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  cursor: pointer;
+}
