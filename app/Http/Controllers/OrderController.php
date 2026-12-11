@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateOrderStatusRequest;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class OrderController extends Controller
@@ -36,6 +37,62 @@ class OrderController extends Controller
         $cartItems = $this->resolveCartItems($request);
 
         return view('orders.create', compact('cartItems'));
+    }
+
+    public function information(Request $request)
+    {
+        if ($request->has('items') && is_array($request->input('items'))) {
+            $normalized = [];
+            foreach ($request->input('items') as $row) {
+                $qty = max(0, (int) ($row['quantity'] ?? 0));
+                if ($qty > 0 && !empty($row['item_name'])) {
+                    $normalized[] = [
+                        'product_id' => $row['product_id'] ?? null,
+                        'item_name'  => (string) $row['item_name'],
+                        'variant'    => (string) ($row['variant'] ?? ''),
+                        'unit_price' => (int) ($row['unit_price'] ?? 0),
+                        'quantity'   => $qty,
+                    ];
+                }
+            }
+            if (!empty($normalized)) {
+                session(['cart' => $normalized]);
+            }
+        }
+
+        if ($request->filled('payment_method')) {
+            session(['dine_in_payment_method' => $request->string('payment_method')->toString()]);
+        }
+        if ($request->filled('table_number')) {
+            session(['dine_in_table_number' => $request->string('table_number')->toString()]);
+        }
+        if ($request->has('discount_amount')) {
+            session(['dine_in_discount' => max(0, (int) $request->input('discount_amount'))]);
+        }
+
+        $cartItems = $this->resolveCartItems($request);
+        $subtotal = array_reduce($cartItems, fn ($carry, $item) => $carry + ((int) $item['unit_price'] * (int) $item['quantity']), 0);
+        $discountAmount = (int) session('dine_in_discount', 0);
+        $totalAmount = max(0, $subtotal - $discountAmount);
+        $paymentMethod = session('dine_in_payment_method', 'mandiri_2143');
+        $tableNumber = session('dine_in_table_number', '08');
+
+        $paymentMap = [
+            'mandiri_2143' => '**** **** **** 2143',
+            'qris'         => 'QRIS Instant Payment',
+            'cash'         => 'Tunai / Kasir',
+        ];
+
+        return view('orders.information', [
+            'cartItems'      => $cartItems,
+            'subtotal'       => $subtotal,
+            'discountAmount' => $discountAmount,
+            'totalAmount'    => $totalAmount > 0 ? $totalAmount : 41600,
+            'estimatedTime'  => '10 - 15 menit',
+            'paymentMethod'  => $paymentMethod,
+            'paymentLabel'   => $paymentMap[$paymentMethod] ?? '**** **** **** 2143',
+            'tableNumber'    => $tableNumber,
+        ]);
     }
 
     public function store(StoreOrderRequest $request)
@@ -88,9 +145,13 @@ class OrderController extends Controller
 
         session()->forget('cart');
 
+        if ($request->filled('payment_method')) {
+            session(["order_payment_method_{$order->id}" => $request->string('payment_method')->toString()]);
+        }
+
         return redirect()
-            ->route('orders.show', $order)
-            ->with('success', 'Pesanan berhasil dibuat dan diteruskan ke dapur.');
+            ->route('orders.proof', $order)
+            ->with('success', 'Pesanan berhasil dibuat. Silakan unggah bukti pembayaran.');
     }
 
     public function show(Order $order)
@@ -98,6 +159,67 @@ class OrderController extends Controller
         $order->load('items');
 
         return view('orders.show', compact('order'));
+    }
+
+    public function proof(Order $order)
+    {
+        $paymentKey = session("order_payment_method_{$order->id}", 'mandiri_2143');
+        $paymentMap = [
+            'mandiri_2143' => '**** **** **** 2143',
+            'qris'         => 'QRIS Instant Payment',
+            'cash'         => 'Tunai / Kasir',
+        ];
+
+        $uploadedPath = session("order_proof_path_{$order->id}");
+
+        return view('orders.proof', [
+            'order'            => $order,
+            'totalAmount'      => (int) $order->total_amount,
+            'estimatedTime'    => '10 - 15 menit',
+            'paymentLabel'     => $paymentMap[$paymentKey] ?? '**** **** **** 2143',
+            'proofSubmitted'   => !empty($uploadedPath) || session('proof_uploaded', false),
+            'uploadedFileName' => $uploadedPath ? basename($uploadedPath) : session('proof_filename', 'bukti_transfer.jpg'),
+            'uploadedFileUrl'  => $uploadedPath ? Storage::url($uploadedPath) : session('proof_url', ''),
+        ]);
+    }
+
+    public function storeProof(Request $request, Order $order)
+    {
+        $request->validate([
+            'payment_proof' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+        ]);
+
+        $path = $request->file('payment_proof')->store('payment-proofs', 'public');
+        session(["order_proof_path_{$order->id}" => $path]);
+
+        return redirect()
+            ->route('orders.proof', $order)
+            ->with([
+                'proof_uploaded' => true,
+                'proof_filename' => $request->file('payment_proof')->getClientOriginalName(),
+                'proof_url'      => Storage::url($path),
+            ]);
+    }
+
+    public function status(Order $order)
+    {
+        $stepMap = [
+            Order::STATUS_DITERIMA => 1,
+            'preparing'            => 2,
+            'ready'                => 3,
+        ];
+
+        $currentStep = $stepMap[$order->status] ?? 1;
+
+        return view('orders.status', [
+            'order'           => $order,
+            'currentStep'     => $currentStep,
+            'etaText'         => '10 menit menuju',
+            'destinationText' => $order->delivery_address ?: ($order->pickup_time ? 'Pick Up (' . $order->pickup_time . ')' : 'Arcawinangun Estate'),
+            'driverName'      => 'James Chao',
+            'driverRole'      => 'Driver',
+            'driverPhone'     => '081234567890',
+        ]);
     }
 
     public function updateItems(UpdateOrderItemsRequest $request, Order $order)
