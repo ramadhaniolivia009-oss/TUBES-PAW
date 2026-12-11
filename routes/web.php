@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Cek tampilan halaman pertama (Welcome) saja
+Route::get('/preview/welcome', function () {
+    return view('auth.welcome');
+})->name('auth.preview.welcome');
