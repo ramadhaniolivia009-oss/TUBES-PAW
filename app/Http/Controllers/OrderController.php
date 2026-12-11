@@ -34,9 +34,53 @@ class OrderController extends Controller
 
     public function create(Request $request)
     {
+        if ($request->filled('table')) {
+            session(['dine_in_table_number' => $request->string('table')->toString()]);
+        }
+
         $cartItems = $this->resolveCartItems($request);
 
-        return view('orders.create', compact('cartItems'));
+        if (empty($cartItems)) {
+            $cartItems = [
+                [
+                    'product_id' => 1,
+                    'item_name'  => 'Americano',
+                    'variant'    => 'Iced/ Hot',
+                    'unit_price' => 18600,
+                    'quantity'   => 1,
+                    'image'      => asset('images/menu/Americano.png'),
+                ],
+                [
+                    'product_id' => 2,
+                    'item_name'  => 'Teh Manis',
+                    'variant'    => 'Iced/Hot',
+                    'unit_price' => 6000,
+                    'quantity'   => 1,
+                    'image'      => asset('images/menu/Teh Manis.png'),
+                ],
+                [
+                    'product_id' => 3,
+                    'item_name'  => 'Mie Goreng Telur',
+                    'variant'    => 'Makanan Ringan',
+                    'unit_price' => 15800,
+                    'quantity'   => 1,
+                    'image'      => asset('images/menu/Mie Goreng.png'),
+                ],
+            ];
+        }
+
+        $isDineIn = $request->query('mode') === 'dine_in' || $request->boolean('dine_in', true);
+        $tableNumber = (string) session('dine_in_table_number', '08');
+        $paymentMethod = (string) session('dine_in_payment_method', 'mandiri_2143');
+        $discountAmount = (int) session('dine_in_discount', 0);
+
+        return view('orders.create', compact(
+            'cartItems',
+            'isDineIn',
+            'tableNumber',
+            'paymentMethod',
+            'discountAmount'
+        ));
     }
 
     public function information(Request $request)
@@ -52,6 +96,7 @@ class OrderController extends Controller
                         'variant'    => (string) ($row['variant'] ?? ''),
                         'unit_price' => (int) ($row['unit_price'] ?? 0),
                         'quantity'   => $qty,
+                        'image'      => (string) ($row['image'] ?? ''),
                     ];
                 }
             }
@@ -87,7 +132,7 @@ class OrderController extends Controller
             'cartItems'      => $cartItems,
             'subtotal'       => $subtotal,
             'discountAmount' => $discountAmount,
-            'totalAmount'    => $totalAmount > 0 ? $totalAmount : 41600,
+            'totalAmount'    => $totalAmount > 0 ? $totalAmount : 40400,
             'estimatedTime'  => '10 - 15 menit',
             'paymentMethod'  => $paymentMethod,
             'paymentLabel'   => $paymentMap[$paymentMethod] ?? '**** **** **** 2143',
@@ -108,18 +153,18 @@ class OrderController extends Controller
 
         $order = DB::transaction(function () use ($data, $cartItems) {
             $order = Order::create([
-                'order_code' => 'ORD-' . now()->format('Ymd-His') . '-' . Str::upper(Str::random(4)),
-                'service_type' => $data['service_type'],
-                'table_number' => $data['service_type'] === 'dine_in' ? ($data['table_number'] ?? null) : null,
-                'delivery_address' => $data['service_type'] === 'delivery' ? ($data['delivery_address'] ?? null) : null,
-                'notes' => $data['notes'] ?? null,
-                'pickup_time' => $data['service_type'] === 'pick_up' ? ($data['pickup_time'] ?? null) : null,
-                'customer_name' => $data['customer_name'],
+                'order_code'        => 'ORD-' . now()->format('Ymd-His') . '-' . Str::upper(Str::random(4)),
+                'service_type'      => $data['service_type'],
+                'table_number'      => $data['service_type'] === 'dine_in' ? ($data['table_number'] ?? null) : null,
+                'delivery_address'  => $data['service_type'] === 'delivery' ? ($data['delivery_address'] ?? null) : null,
+                'notes'             => $data['notes'] ?? null,
+                'pickup_time'       => $data['service_type'] === 'pick_up' ? ($data['pickup_time'] ?? null) : null,
+                'customer_name'     => $data['customer_name'],
                 'customer_whatsapp' => $data['customer_whatsapp'],
-                'customer_email' => $data['customer_email'],
-                'status' => Order::STATUS_DITERIMA,
-                'total_amount' => 0,
-                'ordered_at' => now(),
+                'customer_email'    => $data['customer_email'],
+                'status'            => Order::STATUS_DITERIMA,
+                'total_amount'      => 0,
+                'ordered_at'        => now(),
             ]);
 
             $total = 0;
@@ -131,10 +176,10 @@ class OrderController extends Controller
 
                 $order->items()->create([
                     'product_id' => $item['product_id'] ?? null,
-                    'item_name' => $item['item_name'],
+                    'item_name'  => $item['item_name'],
                     'unit_price' => $price,
-                    'quantity' => $qty,
-                    'subtotal' => $subtotal,
+                    'quantity'   => $qty,
+                    'subtotal'   => $subtotal,
                 ]);
             }
 
@@ -296,9 +341,11 @@ class OrderController extends Controller
                 if ($name !== '' && $qty > 0) {
                     $normalized[] = [
                         'product_id' => $row['product_id'] ?? $row['id'] ?? null,
-                        'item_name' => $name,
+                        'item_name'  => $name,
+                        'variant'    => (string) ($row['variant'] ?? ''),
                         'unit_price' => $price,
-                        'quantity' => $qty,
+                        'quantity'   => $qty,
+                        'image'      => (string) ($row['image'] ?? ''),
                     ];
                 }
             }
@@ -309,9 +356,10 @@ class OrderController extends Controller
                 if (!empty($row['item_name']) && (int) ($row['quantity'] ?? 0) > 0) {
                     $normalized[] = [
                         'product_id' => null,
-                        'item_name' => (string) $row['item_name'],
+                        'item_name'  => (string) $row['item_name'],
                         'unit_price' => (int) ($row['unit_price'] ?? 0),
-                        'quantity' => (int) $row['quantity'],
+                        'quantity'   => (int) $row['quantity'],
+                        'image'      => (string) ($row['image'] ?? ''),
                     ];
                 }
             }
