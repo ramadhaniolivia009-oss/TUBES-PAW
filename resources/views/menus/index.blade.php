@@ -4,7 +4,10 @@
 
 @section('content')
 @php
-    $allCategories = array_merge(['Semua'], $categories);
+    $mode = $mode ?? 'dine-in';
+    $selectedCategory = $selectedCategory ?? 'Semua';
+    $search = $search ?? '';
+    $allCategories = array_merge(['Semua'], $categories ?? []);
 @endphp
 
 <div class="hero-header">
@@ -49,7 +52,7 @@
 </form>
 
 <div class="content-pad">
-   <div class="promo-banner">
+    <div class="promo-banner">
         <img src="{{ asset('images/Cappucino.png') }}" alt="Promo Ngopi Pagi Moods">
         <div class="promo-text">
             <span class="promo-badge">Promo</span>
@@ -72,10 +75,10 @@
     <div class="menu-grid">
         @forelse ($menus as $menu)
             <div class="menu-card">
-                <a href="{{ route('menus.show', $menu->id) }}">
+                <a href="{{ route('menus.show', ['menu' => $menu->id, 'mode' => $mode]) }}">
                     <img src="{{ $menu->image_url }}" alt="{{ $menu->name }}" class="menu-thumb">
                 </a>
-                <a href="{{ route('menus.show', $menu->id) }}" class="menu-title">{{ $menu->name }}</a>
+                <a href="{{ route('menus.show', ['menu' => $menu->id, 'mode' => $mode]) }}" class="menu-title">{{ $menu->name }}</a>
                 <div class="menu-sub">
                     {{ $menu->temp_option ?: ($menu->size_option ?: $menu->category) }}
                 </div>
@@ -86,7 +89,7 @@
                     </div>
                     <button type="button"
                             class="add-btn"
-                            onclick="addQuickItem('{{ addslashes($menu->name) }}', {{ (float) $menu->price }})"
+                            onclick="addQuickItem({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ (float) $menu->price }})"
                             title="Pilih menu">+</button>
                 </div>
             </div>
@@ -107,18 +110,27 @@
         <div style="font-size:12px; font-weight:700;" id="picked-count">0 Produk Terpilih</div>
         <div style="font-size:11px; color:#cbd5d0;" id="picked-total">Rp. 0</div>
     </div>
-    <a href="{{ route('menus.index', ['mode' => $mode]) }}" class="cart-pill-btn">Lihat Pilihan</a>
+    <a href="{{ $menus->first() ? route('menus.show', ['menu' => $menus->first()->id, 'mode' => $mode]) : route('menus.index', ['mode' => $mode]) }}"
+       id="lihat-pilihan-btn"
+       class="cart-pill-btn">Lihat Pilihan</a>
 </div>
 
 <script>
     let pickedCount = 0;
     let pickedTotal = 0;
+    const baseMenuUrl = "{{ url('/menu') }}";
+    const currentMode = "{{ $mode }}";
 
-    function addQuickItem(name, price) {
+    function addQuickItem(id, name, price) {
         pickedCount += 1;
         pickedTotal += Number(price || 0);
         document.getElementById('picked-count').textContent = `${pickedCount} Produk Terpilih`;
         document.getElementById('picked-total').textContent = `Rp. ${pickedTotal.toLocaleString('id-ID')}`;
+
+        const detailBtn = document.getElementById('lihat-pilihan-btn');
+        if (detailBtn && id) {
+            detailBtn.href = `${baseMenuUrl}/${id}?mode=${encodeURIComponent(currentMode)}`;
+        }
     }
 </script>
 @endsection
