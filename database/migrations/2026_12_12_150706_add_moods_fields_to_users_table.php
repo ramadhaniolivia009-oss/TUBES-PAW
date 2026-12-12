@@ -16,10 +16,10 @@ return new class extends Migration
                 $table->enum('role', ['customer', 'admin'])->default('customer')->after('phone');
             }
             if (!Schema::hasColumn('users', 'is_active')) {
-                $table->boolean('is_active')->default(0)->after('role');
+                $table->tinyInteger('is_active')->default(1)->after('role');
             }
             if (!Schema::hasColumn('users', 'otp_code')) {
-                $table->string('otp_code', 10)->nullable()->after('is_active');
+                $table->string('otp_code', 6)->nullable()->after('is_active');
             }
         });
     }
@@ -27,7 +27,18 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['phone', 'role', 'is_active', 'otp_code']);
+            if (Schema::hasColumn('users', 'otp_code')) {
+                $table->dropColumn('otp_code');
+            }
+            if (Schema::hasColumn('users', 'is_active')) {
+                $table->dropColumn('is_active');
+            }
+            if (Schema::hasColumn('users', 'role')) {
+                $table->dropColumn('role');
+            }
+            if (Schema::hasColumn('users', 'phone')) {
+                $table->dropColumn('phone');
+            }
         });
     }
 };
