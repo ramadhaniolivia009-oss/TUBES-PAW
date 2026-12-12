@@ -4,7 +4,10 @@
 
 @section('content')
 @php
-    $allCategories = array_merge(['Semua'], $categories);
+    $mode = $mode ?? request('mode', 'dine-in');
+    $selectedCategory = $selectedCategory ?? request('category', 'Semua');
+    $search = $search ?? request('search', '');
+    $allCategories = array_merge(['Semua'], $categories ?? []);
 @endphp
 
 <div class="hero-header">

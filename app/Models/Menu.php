@@ -37,18 +37,18 @@ class Menu extends Model
     protected $table = 'menu';
 
     protected $fillable = [
-    'sku',
-    'name',
-    'category',
-    'slug',
-    'description',
-    'price',
-    'image',
-    'temp_option',
-    'size_option',
-    'spice_level',
-    'is_active',
-];
+        'sku',
+        'name',
+        'category',
+        'slug',
+        'description',
+        'price',
+        'image',
+        'temp_option',
+        'size_option',
+        'spice_level',
+        'is_active',
+    ];
 
     protected function casts(): array
     {
@@ -82,6 +82,12 @@ class Menu extends Model
             return $this->image;
         }
 
-        return Storage::disk('public')->url($this->image);
+        $cleanPath = ltrim($this->image, '/');
+
+        if (file_exists(public_path($cleanPath))) {
+            return asset($cleanPath);
+        }
+
+        return Storage::disk('public')->url($cleanPath);
     }
 }
