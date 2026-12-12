@@ -13,13 +13,14 @@ Route::get('/', function () {
 // Preview halaman autentikasi
 Route::get('/preview/{screen}', function (string $screen) {
     $allowed = [
-        'welcome',
-        'signup',
-        'signin',
-        'phone',
-        'reset',
-        'splash',
-    ];
+    'welcome',
+    'signup',
+    'signin',
+    'phone',
+    'otp',
+    'reset',
+    'splash',
+];
 
     abort_unless(in_array($screen, $allowed, true), 404);
 

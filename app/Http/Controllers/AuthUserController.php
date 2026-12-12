@@ -14,7 +14,7 @@ class AuthUserController extends Controller
 {
     public function showScreen(string $screen = 'welcome')
     {
-        $allowed = ['welcome', 'signup', 'signin', 'phone', 'reset', 'splash'];
+        $allowed = ['welcome', 'signup', 'signin', 'phone', 'otp', 'reset', 'splash'];
         $viewName = in_array($screen, $allowed, true) ? $screen : 'welcome';
 
         return view("auth.{$viewName}");
