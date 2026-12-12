@@ -21,7 +21,7 @@
                 @csrf
 
                 <div class="ms-input-group">
-                    <input class="ms-input" type="email" name="email" placeholder="Email" value="{{ old('email') }}" required>
+                    <input type="text" name="email" ...>placeholder="Email" value="{{ old('email') }}" required>
                 </div>
 
                 <div class="ms-input-group">
