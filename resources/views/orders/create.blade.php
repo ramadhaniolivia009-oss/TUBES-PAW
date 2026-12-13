@@ -67,11 +67,113 @@
             font-weight: 700;
         }
 
+        .segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--surface-soft);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 18px;
+        }
+
+        .segmented label {
+            position: relative;
+            cursor: pointer;
+            text-align: center;
+            padding: 9px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            transition: all 0.2s ease;
+        }
+
+        .segmented input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .segmented label.active {
+            background: var(--brand);
+            color: #ffffff;
+        }
+
         .section-title {
             font-size: 13.5px;
             font-weight: 700;
             margin: 0 0 10px;
             color: var(--text);
+        }
+
+        .address-box {
+            margin-bottom: 18px;
+        }
+
+        .address-heading {
+            font-size: 13px;
+            font-weight: 700;
+            margin: 0 0 3px;
+        }
+
+        .address-detail {
+            font-size: 12px;
+            line-height: 1.45;
+            color: var(--muted);
+            margin: 0 0 10px;
+        }
+
+        .outline-btn {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .edit-panel {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fafbfa;
+        }
+
+        .edit-panel.open {
+            display: block;
+        }
+
+        .field-group {
+            margin-bottom: 10px;
+        }
+
+        .field-group label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .field-group input,
+        .field-group textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12.5px;
+            font-family: inherit;
+            color: var(--text);
+            background: #ffffff;
         }
 
         .item-list {
@@ -123,7 +225,7 @@
         .item-price {
             font-size: 13px;
             font-weight: 700;
-            margin: 0;
+            margin: 0 0 8px;
         }
 
         .qty-control {
@@ -153,6 +255,36 @@
             font-weight: 600;
             min-width: 14px;
             text-align: center;
+        }
+
+        .note-trigger {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 11.5px;
+            color: var(--muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .note-input-wrap {
+            display: none;
+            margin-top: 8px;
+        }
+
+        .note-input-wrap.open {
+            display: block;
+        }
+
+        .note-input-wrap input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-size: 12px;
         }
 
         .payment-select-box {
@@ -300,12 +432,24 @@
         session(['dine_in_table_number' => request()->string('table')->toString()]);
     }
 
+    $queryMode = request()->query('mode');
+
+    if ($queryMode === 'dine_in') {
+        $isDineInFlow = true;
+    } elseif (in_array($queryMode, ['take_away', 'pick_up'], true)) {
+        $isDineInFlow = false;
+    } else {
+        $isDineInFlow = (isset($isDineIn) && (bool) $isDineIn)
+            || old('service_type') === 'dine_in';
+    }
+
     $items = !empty($cartItems) ? $cartItems : [
-        ['item_name' => 'Americano', 'variant' => 'Iced/ Hot', 'image' => 'images/menu/Americano.png', 'unit_price' => 18600, 'quantity' => 1],
-        ['item_name' => 'Teh Manis', 'variant' => 'Iced/Hot', 'image' => 'images/menu/Teh Manis.png', 'unit_price' => 6000, 'quantity' => 1],
-        ['item_name' => 'Mie Goreng Telur', 'variant' => 'Makanan Ringan', 'image' => 'images/menu/Mie Goreng.png', 'unit_price' => 15800, 'quantity' => 1],
+        ['item_name' => 'Caramel Latte', 'variant' => 'Hot', 'image' => 'images/menu/Americano.png', 'unit_price' => 9000, 'quantity' => 1],
+        ['item_name' => 'Dimsum', 'variant' => 'Snack', 'image' => 'images/menu/Mie Goreng.png', 'unit_price' => 11000, 'quantity' => 1],
+        ['item_name' => 'Choco Mood', 'variant' => 'Dessert', 'image' => 'images/menu/Teh Manis.png', 'unit_price' => 23000, 'quantity' => 1],
     ];
 
+    $selectedTakeAwayMode = old('take_away_mode', request()->query('submode') === 'pick_up' ? 'pick_up' : 'take_away');
     $tableNumberValue = (string) ($tableNumber ?? session('dine_in_table_number', '08'));
     $discountValueNum = (int) ($discountAmount ?? session('dine_in_discount', 0));
     $selectedPayment = old('payment_method', $paymentMethod ?? session('dine_in_payment_method', 'mandiri_2143'));
@@ -322,18 +466,62 @@
                 <h1 class="header-title">Pembayaran</h1>
             </div>
 
-            <input type="hidden" name="service_type" value="dine_in">
+            <input type="hidden" name="service_type" id="service_type_input" value="{{ $isDineInFlow ? 'dine_in' : ($selectedTakeAwayMode === 'pick_up' ? 'pick_up' : 'delivery') }}">
             <input type="hidden" name="table_number" value="{{ $tableNumberValue }}">
             <input type="hidden" name="discount_amount" id="discount-input" value="{{ $discountValueNum }}">
+
+            @unless ($isDineInFlow)
+                <div class="segmented" role="tablist" aria-label="Mode Pengambilan">
+                    <label id="tab-take-away" class="{{ $selectedTakeAwayMode === 'take_away' ? 'active' : '' }}">
+                        <input type="radio" name="take_away_mode" value="take_away" @checked($selectedTakeAwayMode === 'take_away')>
+                        Take Away
+                    </label>
+                    <label id="tab-pick-up" class="{{ $selectedTakeAwayMode === 'pick_up' ? 'active' : '' }}">
+                        <input type="radio" name="take_away_mode" value="pick_up" @checked($selectedTakeAwayMode === 'pick_up')>
+                        Pick Up
+                    </label>
+                </div>
+
+                <div class="address-box" id="take-away-address-box">
+                    <p class="section-title">Alamat Pengantaran</p>
+                    <p class="address-heading" id="address-label-preview">{{ old('address_label', 'Arcawinangun Estate') }}</p>
+                    <p class="address-detail" id="address-detail-preview">
+                        {{ old('delivery_address', 'Arcawinangun Estate blok AD3 no 7, Purwokerto Timur, Banyumas, Jawa Tengah') }}
+                    </p>
+                    <button type="button" class="outline-btn" id="toggle-edit-address">
+                        &#9998; Edit Alamat
+                    </button>
+
+                    <div class="edit-panel" id="edit-address-panel">
+                        <div class="field-group">
+                            <label for="address_label">Label Tempat</label>
+                            <input type="text" id="address_label" name="address_label" value="{{ old('address_label', 'Arcawinangun Estate') }}">
+                        </div>
+                        <div class="field-group">
+                            <label for="delivery_address">Alamat Lengkap</label>
+                            <textarea id="delivery_address" name="delivery_address" rows="2">{{ old('delivery_address', 'Arcawinangun Estate blok AD3 no 7, Purwokerto Timur, Banyumas, Jawa Tengah') }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="address-box" id="pick-up-location-box" style="display: none;">
+                    <p class="section-title">Lokasi Pengambilan</p>
+                    <p class="address-heading">Moods Station Cafe</p>
+                    <p class="address-detail">
+                        Gg. Banowati, Jl. Dr. Angka (seberang/samping Triplo Komputer), Glempang, Purwokerto Lor, Kec. Purwokerto Tim., Kabupaten Banyumas, Jawa Tengah
+                    </p>
+                </div>
+            @endunless
 
             <div class="item-list">
                 @foreach ($items as $index => $item)
                     @php
-                        $name = $item['item_name'] ?? 'Americano';
+                        $name = $item['item_name'] ?? 'Caramel Latte';
                         $variant = $item['variant'] ?? '';
                         $price = (int) ($item['unit_price'] ?? 0);
                         $qty = (int) ($item['quantity'] ?? 1);
                         $thumb = $resolveImageUrl($item['image'] ?? null);
+                        $itemNote = old("items.$index.note", $item['note'] ?? '');
                     @endphp
                     <div class="order-item" data-price="{{ $price }}">
                         <img
@@ -360,6 +548,19 @@
                             </div>
 
                             <p class="item-price">Rp. {{ number_format($price, 0, ',', '.') }}</p>
+
+                            <button type="button" class="note-trigger" data-note-toggle="{{ $index }}">
+                                &#128196; Tambahkan Catatan
+                            </button>
+
+                            <div class="note-input-wrap {{ $itemNote !== '' ? 'open' : '' }}" id="note-wrap-{{ $index }}">
+                                <input
+                                    type="text"
+                                    name="items[{{ $index }}][note]"
+                                    value="{{ $itemNote }}"
+                                    placeholder="Contoh: less ice, no sugar"
+                                >
+                            </div>
 
                             <input type="hidden" name="items[{{ $index }}][item_name]" value="{{ $name }}">
                             <input type="hidden" name="items[{{ $index }}][variant]" value="{{ $variant }}">
@@ -398,10 +599,12 @@
             </div>
 
             <div class="summary-rows">
-                <div class="summary-row">
-                    <span>No. Meja</span>
-                    <span>{{ $tableNumberValue }}</span>
-                </div>
+                @if ($isDineInFlow)
+                    <div class="summary-row">
+                        <span>No. Meja</span>
+                        <span>{{ $tableNumberValue }}</span>
+                    </div>
+                @endif
                 <div class="summary-row">
                     <span id="subtotal-label">Subtotal ({{ collect($items)->sum('quantity') }} item)</span>
                     <span id="subtotal-value">Rp. 0</span>
@@ -429,6 +632,60 @@
         const discountValue = document.getElementById('discount-value');
         const totalValue = document.getElementById('total-value');
         const discount = parseInt(document.getElementById('discount-input')?.value || '0', 10);
+
+        const modeRadios = document.querySelectorAll('input[name="take_away_mode"]');
+        const tabTakeAway = document.getElementById('tab-take-away');
+        const tabPickUp = document.getElementById('tab-pick-up');
+        const serviceTypeInput = document.getElementById('service_type_input');
+        const takeAwayAddressBox = document.getElementById('take-away-address-box');
+        const pickUpLocationBox = document.getElementById('pick-up-location-box');
+
+        function syncTakeAwayMode() {
+            if (!modeRadios.length) return;
+            const current = document.querySelector('input[name="take_away_mode"]:checked')?.value || 'take_away';
+            tabTakeAway?.classList.toggle('active', current === 'take_away');
+            tabPickUp?.classList.toggle('active', current === 'pick_up');
+
+            if (current === 'pick_up') {
+                if (serviceTypeInput) serviceTypeInput.value = 'pick_up';
+                if (takeAwayAddressBox) takeAwayAddressBox.style.display = 'none';
+                if (pickUpLocationBox) pickUpLocationBox.style.display = 'block';
+            } else {
+                if (serviceTypeInput) serviceTypeInput.value = 'delivery';
+                if (takeAwayAddressBox) takeAwayAddressBox.style.display = 'block';
+                if (pickUpLocationBox) pickUpLocationBox.style.display = 'none';
+            }
+        }
+
+        modeRadios.forEach((radio) => radio.addEventListener('change', syncTakeAwayMode));
+        syncTakeAwayMode();
+
+        const toggleEditBtn = document.getElementById('toggle-edit-address');
+        const editPanel = document.getElementById('edit-address-panel');
+        const labelInput = document.getElementById('address_label');
+        const addressInput = document.getElementById('delivery_address');
+        const labelPreview = document.getElementById('address-label-preview');
+        const addressPreview = document.getElementById('address-detail-preview');
+
+        toggleEditBtn?.addEventListener('click', () => editPanel?.classList.toggle('open'));
+        labelInput?.addEventListener('input', function () {
+            if (labelPreview) labelPreview.textContent = this.value;
+        });
+        addressInput?.addEventListener('input', function () {
+            if (addressPreview) addressPreview.textContent = this.value;
+        });
+
+        document.querySelectorAll('[data-note-toggle]').forEach((btn) => {
+            btn.addEventListener('click', function () {
+                const idx = this.getAttribute('data-note-toggle');
+                const wrap = document.getElementById('note-wrap-' + idx);
+                if (wrap) {
+                    wrap.classList.toggle('open');
+                    const input = wrap.querySelector('input');
+                    if (wrap.classList.contains('open') && input) input.focus();
+                }
+            });
+        });
 
         function recalculateSummary() {
             let totalQty = 0;
