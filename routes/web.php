@@ -1,127 +1,107 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\AuthUserController;
 use App\Http\Middleware\EnsureInternalAdmin;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-// Halaman utama
+// 1. Halaman Utama (http://127.0.0.1:8000) -> Tampilan Welcome Customer + Tombol Login Admin
 Route::get('/', function () {
-    return redirect()->route('auth.screen', ['screen' => 'welcome']);
-});
+    return view('auth.welcome');
+})->name('home');
 
-// Preview halaman autentikasi
+// 2. Halaman Login Admin Desktop ("Hai! Masuk Admin" sesuai Desktop-6)
+Route::get('/admin/login', function () {
+    return view('admin.login');
+})->name('admin.login');
+
+Route::post('/admin/login', function (Request $request) {
+    $credentials = $request->validate([
+        'email' => ['required', 'string', function ($attribute, $value, $fail) {
+            if (!preg_match('/^[^@\s]+@[^@\s]+\.[^@\s]+$/', (string) $value)) {
+                $fail('Format email tidak valid.');
+            }
+        }],
+        'password' => ['required', 'string'],
+    ]);
+
+    $email = strtolower(trim((string) $credentials['email']));
+
+    if (!str_ends_with($email, '@moodstation_cafe.com')) {
+        return back()->withErrors([
+            'email' => 'Login admin wajib memakai email @moodstation_cafe.com.',
+        ])->withInput();
+    }
+
+    if (Auth::attempt([
+        'email' => $credentials['email'],
+        'password' => $credentials['password'],
+    ], $request->boolean('remember'))) {
+        $request->session()->regenerate();
+        return redirect()->route('admin.dashboard');
+    }
+
+    return back()->withErrors([
+        'email' => 'Email atau kata sandi admin salah.',
+    ])->withInput();
+})->name('admin.login.submit');
+
+// 3. Halaman Autentikasi Customer (Mobile Card sesuai Figma)
 Route::get('/preview/{screen}', function (string $screen) {
-    $allowed = [
-    'welcome',
-    'signup',
-    'signin',
-    'phone',
-    'otp',
-    'reset',
-    'splash',
-];
-
+    $allowed = ['welcome', 'signup', 'signin', 'phone', 'otp', 'reset', 'splash'];
     abort_unless(in_array($screen, $allowed, true), 404);
-
     return view("auth.{$screen}");
 })->name('auth.preview');
 
-// Halaman autentikasi
-Route::get('/auth/{screen?}', [AuthUserController::class, 'showScreen'])
-    ->name('auth.screen');
-
-// Registrasi
-Route::post('/auth/register', [AuthUserController::class, 'register'])
-    ->name('auth.register');
-
-// Login
-Route::post('/auth/login', [AuthUserController::class, 'login'])
-    ->name('auth.login');
-
-// Kirim kode reset password
-Route::post('/auth/reset', [AuthUserController::class, 'sendResetCode'])
-    ->name('auth.reset');
-
-// Logout
-Route::post('/auth/logout', [AuthUserController::class, 'logout'])
-    ->middleware('auth')
-    ->name('auth.logout');
-
-// Verifikasi WhatsApp
-Route::post('/auth/whatsapp/send', [AuthUserController::class, 'sendWhatsAppLink'])
-    ->name('auth.whatsapp.send');
-
+Route::get('/auth/{screen?}', [AuthUserController::class, 'showScreen'])->name('auth.screen');
+Route::post('/auth/register', [AuthUserController::class, 'register'])->name('auth.register');
+Route::post('/auth/login', [AuthUserController::class, 'login'])->name('auth.login');
+Route::post('/auth/reset', [AuthUserController::class, 'sendResetCode'])->name('auth.reset');
+Route::post('/auth/whatsapp/send', [AuthUserController::class, 'sendWhatsAppLink'])->name('auth.whatsapp.send');
 Route::get('/auth/whatsapp/verify/{user}', [AuthUserController::class, 'verifyWhatsAppLink'])
     ->middleware('signed')
     ->name('auth.whatsapp.verify');
 
-// Halaman customer dan admin
+Route::post('/auth/logout', function (Request $request) {
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+    return redirect('/');
+})->name('auth.logout');
+
+// 4. Area Customer & Admin setelah Login
 Route::middleware('auth')->group(function () {
+    Route::get('/customer', [AuthUserController::class, 'customerArea'])->name('customer.external');
+    Route::get('/customer/home', [AuthUserController::class, 'customerArea'])->name('customer.home');
+    Route::get('/internal/admin/stok', function () {
+        return redirect()->route('admin.dashboard');
+    })->middleware(EnsureInternalAdmin::class)->name('admin.stok');
 
-    // Halaman customer
-    Route::get('/customer', [AuthUserController::class, 'customerArea'])
-        ->name('customer.external');
+    // Dashboard & CRUD User Admin
+    Route::prefix('admin')->middleware(EnsureInternalAdmin::class)->name('admin.')->group(function () {
+        Route::get('/dashboard', function () {
+            return view('admin.dashboard');
+        })->name('dashboard');
 
-    Route::get('/customer/home', [AuthUserController::class, 'customerArea'])
-        ->name('customer.home');
+        Route::resource('users', AdminUserController::class)->except(['show']);
+    });
 
-Route::get('/internal/admin', function () {
-    return redirect()->route('admin.stok');
-})->middleware(EnsureInternalAdmin::class)->name('admin.internal');
-
-Route::get('/internal/admin/stok', function () {
-    return view('admin.stok');
-})->middleware(EnsureInternalAdmin::class)->name('admin.stok');
-
-// Halaman User & Account
-Route::get('/internal/admin/users', function () {
-    $users = \App\Models\User::select(
-        'id',
-        'name',
-        'email',
-        'phone',
-        'role',
-        'is_active',
-        'created_at'
-    )->orderByDesc('id')->get();
-
-    return view('admin.users', compact('users'));
-})->middleware(EnsureInternalAdmin::class)->name('admin.users');
-
-Route::get('/internal/admin/mutasi', function () {
-    return view('admin.mutasi');
-})->middleware(EnsureInternalAdmin::class)->name('admin.mutasi');
-
-Route::get('/internal/admin/opname', function () {
-    return view('admin.opname');
-})->middleware(EnsureInternalAdmin::class)->name('admin.opname');
-
-Route::get('/admin/internal', [AuthUserController::class, 'internalAdminArea'])
-    ->middleware(EnsureInternalAdmin::class)
-    ->name('admin.internal.home');
-
+    // Rute lama dialihkan ke dashboard/users supaya tidak nyasar ke stok
+    Route::get('/internal/admin', fn () => redirect()->route('admin.dashboard'))->name('admin.internal');
+    Route::get('/internal/admin/users', fn () => redirect()->route('admin.users.index'))->name('admin.users');
+    Route::get('/admin/internal', fn () => redirect()->route('admin.dashboard'))->name('admin.internal.home');
 });
 
+// 5. REST API Users
 Route::middleware(['auth', EnsureInternalAdmin::class])
     ->prefix('api/users')
     ->group(function () {
-
         Route::get('/', [UserApiController::class, 'index']);
-
-        Route::get('/{id}', [UserApiController::class, 'show'])
-            ->whereNumber('id');
-
+        Route::get('/{id}', [UserApiController::class, 'show'])->whereNumber('id');
         Route::post('/', [UserApiController::class, 'store']);
-
-        Route::put('/{id}', [UserApiController::class, 'update'])
-            ->whereNumber('id');
-
-        Route::delete('/{id}', [UserApiController::class, 'destroy'])
-            ->whereNumber('id');
+        Route::put('/{id}', [UserApiController::class, 'update'])->whereNumber('id');
+        Route::delete('/{id}', [UserApiController::class, 'destroy'])->whereNumber('id');
     });
-use App\Http\Controllers\Admin\AdminUserController;
-
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::resource('users', AdminUserController::class)->except(['show']);
-});
