@@ -66,26 +66,62 @@ Route::middleware('auth')->group(function () {
     Route::get('/customer/home', [AuthUserController::class, 'customerArea'])
         ->name('customer.home');
 
-    // Halaman admin internal
-    Route::get('/internal/admin', [AuthUserController::class, 'internalAdminArea'])
-        ->middleware(EnsureInternalAdmin::class)
-        ->name('admin.internal');
+Route::get('/internal/admin', function () {
+    return redirect()->route('admin.stok');
+})->middleware(EnsureInternalAdmin::class)->name('admin.internal');
 
-    Route::get('/admin/internal', [AuthUserController::class, 'internalAdminArea'])
-        ->middleware(EnsureInternalAdmin::class)
-        ->name('admin.internal.home');
+Route::get('/internal/admin/stok', function () {
+    return view('admin.stok');
+})->middleware(EnsureInternalAdmin::class)->name('admin.stok');
+
+// Halaman User & Account
+Route::get('/internal/admin/users', function () {
+    $users = \App\Models\User::select(
+        'id',
+        'name',
+        'email',
+        'phone',
+        'role',
+        'is_active',
+        'created_at'
+    )->orderByDesc('id')->get();
+
+    return view('admin.users', compact('users'));
+})->middleware(EnsureInternalAdmin::class)->name('admin.users');
+
+Route::get('/internal/admin/mutasi', function () {
+    return view('admin.mutasi');
+})->middleware(EnsureInternalAdmin::class)->name('admin.mutasi');
+
+Route::get('/internal/admin/opname', function () {
+    return view('admin.opname');
+})->middleware(EnsureInternalAdmin::class)->name('admin.opname');
+
+Route::get('/admin/internal', [AuthUserController::class, 'internalAdminArea'])
+    ->middleware(EnsureInternalAdmin::class)
+    ->name('admin.internal.home');
 
 });
 
-// REST API USER (GET ONLY)
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', EnsureInternalAdmin::class])
+    ->prefix('api/users')
+    ->group(function () {
 
-    // Menampilkan daftar user (khusus admin)
-    Route::get('/api/users', [UserApiController::class, 'index'])
-        ->middleware(EnsureInternalAdmin::class);
+        Route::get('/', [UserApiController::class, 'index']);
 
-    // Menampilkan detail user berdasarkan ID
-    Route::get('/api/users/{id}', [UserApiController::class, 'show'])
-        ->whereNumber('id');
+        Route::get('/{id}', [UserApiController::class, 'show'])
+            ->whereNumber('id');
 
+        Route::post('/', [UserApiController::class, 'store']);
+
+        Route::put('/{id}', [UserApiController::class, 'update'])
+            ->whereNumber('id');
+
+        Route::delete('/{id}', [UserApiController::class, 'destroy'])
+            ->whereNumber('id');
+    });
+use App\Http\Controllers\Admin\AdminUserController;
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::resource('users', AdminUserController::class)->except(['show']);
 });
