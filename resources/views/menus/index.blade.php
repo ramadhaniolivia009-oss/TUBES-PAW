@@ -7,14 +7,22 @@
     $mode = $mode ?? 'dine-in';
     $selectedCategory = $selectedCategory ?? 'Semua';
     $search = $search ?? '';
+    $location = $location ?? 'Purwokerto Selatan';
     $allCategories = array_merge(['Semua'], $categories ?? []);
 @endphp
 
 <div class="hero-header">
     <div class="hero-top">
         <div>
-            <div class="table-label">No. Meja</div>
-            <div class="table-value">Meja 8 ⌄</div>
+            @if ($mode === 'delivery')
+                <div class="table-label">Lokasi</div>
+                <div class="table-value" style="cursor: pointer;" onclick="toggleLocationBox()" title="Ubah lokasi pengantaran">
+                    <span id="current-location-label">{{ $location }}</span> ⌄
+                </div>
+            @else
+                <div class="table-label">No. Meja</div>
+                <div class="table-value">Meja 8 ⌄</div>
+            @endif
         </div>
         <button type="button" class="cart-icon-btn" onclick="document.getElementById('floating-bar').scrollIntoView({ behavior: 'smooth' })" title="Keranjang">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -24,11 +32,31 @@
             </svg>
         </button>
     </div>
+
+    @if ($mode === 'delivery')
+        <form method="GET" action="{{ route('menus.index') }}" id="location-picker-form" style="display: none; margin-top: 10px; gap: 6px; align-items: center;">
+            <input type="hidden" name="mode" value="delivery">
+            <input type="hidden" name="category" value="{{ $selectedCategory }}">
+            <input type="hidden" name="search" value="{{ $search }}">
+            <input type="text"
+                   name="location"
+                   value="{{ $location }}"
+                   placeholder="Masukkan lokasi pengantaran"
+                   style="flex: 1; padding: 7px 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.25); color: #fff; font-size: 12px;">
+            <button type="submit"
+                    style="padding: 7px 12px; border-radius: 10px; border: none; background: #fff; color: #163327; font-size: 12px; font-weight: 700; cursor: pointer;">
+                Simpan
+            </button>
+        </form>
+    @endif
 </div>
 
 <form method="GET" action="{{ route('menus.index') }}" class="search-row">
     <input type="hidden" name="mode" value="{{ $mode }}">
     <input type="hidden" name="category" value="{{ $selectedCategory }}">
+    @if ($mode === 'delivery')
+        <input type="hidden" name="location" value="{{ $location }}">
+    @endif
     <div class="search-box">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8b9993" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
@@ -65,7 +93,7 @@
 
     <div class="cat-tabs">
         @foreach ($allCategories as $cat)
-            <a href="{{ route('menus.index', ['mode' => $mode, 'category' => $cat, 'search' => $search]) }}"
+            <a href="{{ route('menus.index', array_filter(['mode' => $mode, 'category' => $cat, 'search' => $search, 'location' => $mode === 'delivery' ? $location : null])) }}"
                class="cat-pill {{ $selectedCategory === $cat ? 'active' : '' }}">
                 {{ $cat }}
             </a>
@@ -120,6 +148,12 @@
     let pickedTotal = 0;
     const baseMenuUrl = "{{ url('/menu') }}";
     const currentMode = "{{ $mode }}";
+
+    function toggleLocationBox() {
+        const form = document.getElementById('location-picker-form');
+        if (!form) return;
+        form.style.display = (form.style.display === 'none' || !form.style.display) ? 'flex' : 'none';
+    }
 
     function addQuickItem(id, name, price) {
         pickedCount += 1;
