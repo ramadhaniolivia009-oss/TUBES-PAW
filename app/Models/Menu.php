@@ -43,6 +43,7 @@ class Menu extends Model
         'slug',
         'description',
         'price',
+        'stock',
         'image',
         'temp_option',
         'size_option',
@@ -54,6 +55,7 @@ class Menu extends Model
     {
         return [
             'price' => 'decimal:2',
+            'stock' => 'integer',
             'is_active' => 'boolean',
         ];
     }
