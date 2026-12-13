@@ -10,13 +10,7 @@ use Illuminate\Validation\Rule;
 
 class MenuController extends Controller
 {
-    private array $categories = [
-        'Kopi',
-        'Non-Kopi',
-        'Noodle',
-        'Snack',
-        'Dessert',
-    ];
+    private array $categories = Menu::CATEGORIES;
 
     public function index(Request $request)
     {
@@ -67,6 +61,12 @@ class MenuController extends Controller
         $selectedCategory = $request->string('category')->toString() ?: 'Semua';
         $search = $request->string('search')->toString();
 
+        $allMenus = Menu::query()->orderBy('id')->get();
+        $categoryCounts = collect($this->categories)->mapWithKeys(function ($category) use ($allMenus) {
+            return [$category => $allMenus->where('category', $category)->count()];
+        });
+        $totalAllCount = $allMenus->count();
+
         $query = Menu::query();
 
         if ($selectedCategory !== 'Semua' && in_array($selectedCategory, $this->categories, true)) {
@@ -74,17 +74,28 @@ class MenuController extends Controller
         }
 
         if ($search !== '') {
-            $query->where('name', 'like', '%' . $search . '%');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('description', 'like', '%' . $search . '%');
+            });
         }
 
         $menus = $query->orderBy('id')->paginate(12)->withQueryString();
 
+        $editingMenu = null;
+        if ($request->filled('edit')) {
+            $editingMenu = Menu::find($request->integer('edit'));
+        }
+
         return view('menus.admin.index', [
             'menus' => $menus,
             'categories' => $this->categories,
+            'categoryCounts' => $categoryCounts,
+            'totalAllCount' => $totalAllCount,
             'mode' => $mode,
             'selectedCategory' => $selectedCategory,
             'search' => $search,
+            'editingMenu' => $editingMenu,
         ]);
     }
 
@@ -103,6 +114,7 @@ class MenuController extends Controller
             'category' => ['required', 'string', Rule::in($this->categories)],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'gt:0'],
+            'stock' => ['nullable', 'integer', 'min:0'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'temp_option' => ['nullable', 'string', 'max:50'],
             'size_option' => ['nullable', 'string', 'max:50'],
@@ -125,6 +137,7 @@ class MenuController extends Controller
             'slug' => Str::slug($validated['name']),
             'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
+            'stock' => $validated['stock'] ?? 0,
             'image' => $imagePath,
             'temp_option' => $validated['temp_option'] ?? null,
             'size_option' => $validated['size_option'] ?? null,
@@ -151,6 +164,7 @@ class MenuController extends Controller
             'category' => ['required', 'string', Rule::in($this->categories)],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'gt:0'],
+            'stock' => ['nullable', 'integer', 'min:0'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'temp_option' => ['nullable', 'string', 'max:50'],
             'size_option' => ['nullable', 'string', 'max:50'],
@@ -176,6 +190,7 @@ class MenuController extends Controller
             'slug' => Str::slug($validated['name']),
             'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
+            'stock' => $validated['stock'] ?? ($menu->stock ?? 0),
             'image' => $imagePath,
             'temp_option' => $validated['temp_option'] ?? null,
             'size_option' => $validated['size_option'] ?? null,

@@ -102,23 +102,33 @@
 
     <div class="menu-grid">
         @forelse ($menus as $menu)
+            @php $stockVal = $menu->stock ?? 0; @endphp
             <div class="menu-card">
                 <a href="{{ route('menus.show', ['menu' => $menu->id, 'mode' => $mode]) }}">
                     <img src="{{ $menu->image_url }}" alt="{{ $menu->name }}" class="menu-thumb">
                 </a>
                 <a href="{{ route('menus.show', ['menu' => $menu->id, 'mode' => $mode]) }}" class="menu-title">{{ $menu->name }}</a>
                 <div class="menu-sub">
-                    {{ $menu->temp_option ?: ($menu->size_option ?: $menu->category) }}
+                    {{ $menu->temp_option ?: ($menu->size_option ?: $menu->category) }} •
+                    Stok: {{ $stockVal > 0 ? $stockVal : 'Habis' }}
                 </div>
                 <div class="menu-bottom">
                     <div>
                         <span class="price-caption">Mulai</span>
                         <span class="price-val">Rp. {{ number_format((float) $menu->price, 0, ',', '.') }}</span>
                     </div>
-                    <button type="button"
-                            class="add-btn"
-                            onclick="addQuickItem({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ (float) $menu->price }})"
-                            title="Pilih menu">+</button>
+                    @if ($stockVal > 0)
+                        <button type="button"
+                                class="add-btn"
+                                onclick="addQuickItem({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ (float) $menu->price }}, {{ $stockVal }})"
+                                title="Pilih menu">+</button>
+                    @else
+                        <button type="button"
+                                class="add-btn"
+                                disabled
+                                style="opacity: 0.45; cursor: not-allowed;"
+                                title="Stok habis">×</button>
+                    @endif
                 </div>
             </div>
         @empty
@@ -146,6 +156,7 @@
 <script>
     let pickedCount = 0;
     let pickedTotal = 0;
+    const pickedPerMenu = {};
     const baseMenuUrl = "{{ url('/menu') }}";
     const currentMode = "{{ $mode }}";
 
@@ -155,7 +166,14 @@
         form.style.display = (form.style.display === 'none' || !form.style.display) ? 'flex' : 'none';
     }
 
-    function addQuickItem(id, name, price) {
+    function addQuickItem(id, name, price, maxStock = 999999) {
+        const currentPicked = pickedPerMenu[id] || 0;
+        if (currentPicked >= Number(maxStock)) {
+            alert(`Stok ${name} hanya tersisa ${maxStock}.`);
+            return;
+        }
+
+        pickedPerMenu[id] = currentPicked + 1;
         pickedCount += 1;
         pickedTotal += Number(price || 0);
         document.getElementById('picked-count').textContent = `${pickedCount} Produk Terpilih`;
