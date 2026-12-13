@@ -15,24 +15,27 @@
 
 <style>
     .admin-menu-wrap {
+        width: 100%;
         padding: 24px 28px;
         background: #f6f8f7;
         min-height: 100vh;
         color: #16241d;
+        box-sizing: border-box;
     }
     .admin-top-bar {
         display: flex;
         justify-content: space-between;
-        align-items: center;
+        align-items: flex-start;
         gap: 16px;
         flex-wrap: wrap;
-        margin-bottom: 20px;
+        margin-bottom: 18px;
     }
     .admin-title {
         margin: 0;
         font-size: 24px;
         font-weight: 700;
         color: #132a1e;
+        line-height: 1.25;
     }
     .admin-subtitle {
         margin: 4px 0 0;
@@ -46,8 +49,9 @@
         background: #fff;
         border: 1px solid #dce4df;
         border-radius: 999px;
-        padding: 6px 14px;
-        min-width: 280px;
+        padding: 7px 14px;
+        width: 320px;
+        max-width: 100%;
     }
     .admin-search-form input {
         border: none;
@@ -75,6 +79,7 @@
         border: 1px solid #d5dfd9;
         background: #fff;
         color: #26382f;
+        white-space: nowrap;
         transition: all 0.15s ease;
     }
     .cat-pill-btn.active {
@@ -99,7 +104,7 @@
     }
     .admin-main-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+        grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
         gap: 20px;
         align-items: start;
     }
@@ -127,6 +132,7 @@
         color: #67776e;
         border-bottom: 1px solid #edf2ee;
         background: #fafcfb;
+        white-space: nowrap;
     }
     .menu-table tbody td {
         padding: 12px 14px;
