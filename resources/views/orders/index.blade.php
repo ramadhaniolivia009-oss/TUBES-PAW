@@ -15,7 +15,7 @@
 
     .card {
         background-color: var(--card-bg);
-        border: 1px solid var(--line);
+        border: 1px solid #cfd5d2;
         border-radius: 16px;
         padding: 20px 22px;
     }
@@ -65,7 +65,10 @@
     }
 
     .data-wrap {
+        border: 1px solid #dfe4e1;
+        border-radius: 12px;
         overflow-x: auto;
+        background-color: #ffffff;
     }
 
     .data-table {
@@ -76,18 +79,22 @@
 
     .data-table th {
         text-align: left;
-        padding: 10px 10px;
+        padding: 12px 14px;
         font-size: 0.7rem;
         font-weight: 600;
         color: var(--muted);
-        border-bottom: 1px solid var(--line);
+        border-bottom: 1px solid #e6eae8;
     }
 
     .data-table td {
-        padding: 12px 10px;
-        border-bottom: 1px solid #eef1f0;
+        padding: 13px 14px;
+        border-bottom: 1px solid #edf0ef;
         color: var(--ink);
         vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+        border-bottom: none;
     }
 
     .data-table tr.row-picked td {
@@ -107,7 +114,7 @@
 
     .pill {
         display: inline-block;
-        padding: 3px 9px;
+        padding: 3px 10px;
         border-radius: 999px;
         font-size: 0.68rem;
         font-weight: 600;

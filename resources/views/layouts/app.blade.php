@@ -341,11 +341,15 @@
                     </a>
                     <a href="{{ route('orders.index', ['service_type' => 'dine-in']) }}" class="side-link">
                         <svg viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>
-                        <span>Dine-In</span>
+                        <span>Menu Cafe</span>
                     </a>
                     <a href="{{ route('orders.index', ['service_type' => 'pick-up']) }}" class="side-link">
-                        <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-                        <span>Pick-Up</span>
+                        <svg viewBox="0 0 24 24"><path d="M5 10h14"></path><path d="M6 10v9"></path><path d="M18 10v9"></path><path d="M4 14h16"></path><path d="M7 6h10l1 4H6l1-4z"></path></svg>
+                        <span>Kategori &amp; Meja</span>
+                    </a>
+                    <a href="{{ route('orders.index') }}" class="side-link">
+                        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        <span>User &amp; Akun</span>
                     </a>
                 </nav>
             </div>
@@ -356,7 +360,7 @@
                 </div>
                 <div>
                     <div class="user-name">Admin Kasir</div>
-                    <div class="user-role">Moods Station</div>
+                    <div class="user-role">Admin Moods Station</div>
                 </div>
             </div>
         </aside>
@@ -380,7 +384,7 @@
                         type="search"
                         name="search"
                         value="{{ request('search') }}"
-                        placeholder="Cari pesanan atau pelanggan..."
+                        placeholder="Cari pesanan atau menu..."
                     >
                 </form>
             </header>
