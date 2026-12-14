@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Pesanan & Bayar') — Moods Station</title>
+    <title>@yield('title', 'Pesanan & Bayar') — Mood Station</title>
     <style>
         :root {
-            --sidebar-bg: #1e2523;
-            --sidebar-hover: #293330;
+            --sidebar-bg: #1c2220;
+            --sidebar-hover: #27302d;
             --moods-green: #144d3d;
-            --moods-green-dark: #0e382c;
+            --moods-green-dark: #0f3b2f;
             --moods-green-soft: #e6f1ed;
-            --bg-canvas: #e9eceb;
+            --bg-canvas: #e5e8e7;
             --surface: #ffffff;
             --text-main: #18221f;
             --text-muted: #66736e;
-            --border-color: #dde3e0;
+            --border-color: #dce2df;
         }
 
         * {
@@ -35,7 +35,7 @@
         }
 
         .sidebar {
-            width: 240px;
+            width: 220px;
             background-color: var(--sidebar-bg);
             color: #ffffff;
             display: flex;
@@ -45,11 +45,10 @@
         }
 
         .sidebar-brand {
-            padding: 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 18px 18px 16px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 11px;
         }
 
         .brand-badge {
@@ -57,26 +56,30 @@
             height: 38px;
             border-radius: 50%;
             background-color: var(--moods-green);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
             color: #ffffff;
             display: grid;
             place-items: center;
             font-weight: 700;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
+            letter-spacing: 0.03em;
+            flex-shrink: 0;
         }
 
         .brand-name {
             font-weight: 700;
-            font-size: 0.98rem;
+            font-size: 0.94rem;
             margin: 0;
+            line-height: 1.2;
         }
 
         .brand-role {
-            font-size: 0.76rem;
-            color: #9aa8a3;
+            font-size: 0.74rem;
+            color: #9aa7a2;
         }
 
         .nav-menu {
-            padding: 16px 12px;
+            padding: 10px 12px;
             display: flex;
             flex-direction: column;
             gap: 6px;
@@ -86,11 +89,11 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 10px 14px;
-            border-radius: 10px;
-            color: #cfd8d4;
+            padding: 10px 13px;
+            border-radius: 9px;
+            color: #c2ccc8;
             text-decoration: none;
-            font-size: 0.9rem;
+            font-size: 0.84rem;
             font-weight: 500;
         }
 
@@ -105,11 +108,36 @@
             font-weight: 600;
         }
 
+        .nav-item.is-muted {
+            opacity: 0.75;
+        }
+
         .sidebar-footer {
-            padding: 16px 20px;
+            padding: 14px 18px;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
-            font-size: 0.8rem;
-            color: #b4c0bc;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.78rem;
+            color: #cfd8d4;
+        }
+
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #2c3532;
+            color: #dce3e0;
+            display: grid;
+            place-items: center;
+            font-weight: 600;
+            font-size: 0.76rem;
+            flex-shrink: 0;
+        }
+
+        .footer-sub {
+            font-size: 0.7rem;
+            color: #8f9d98;
         }
 
         .main-area {
@@ -120,9 +148,9 @@
         }
 
         .topbar {
-            background-color: var(--surface);
-            border-bottom: 1px solid var(--border-color);
-            padding: 18px 28px;
+            background-color: var(--sidebar-bg);
+            color: #ffffff;
+            padding: 18px 26px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -132,18 +160,53 @@
 
         .topbar h1 {
             margin: 0;
-            font-size: 1.35rem;
-            color: var(--text-main);
+            font-size: 1.28rem;
+            font-weight: 700;
+            color: #ffffff;
         }
 
         .topbar p {
             margin: 3px 0 0;
-            font-size: 0.86rem;
-            color: var(--text-muted);
+            font-size: 0.78rem;
+            color: #a4b1ac;
+        }
+
+        .search-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #ffffff;
+            border-radius: 999px;
+            padding: 4px 6px 4px 14px;
+            min-width: 240px;
+        }
+
+        .search-pill input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 0.8rem;
+            color: var(--text-main);
+            width: 100%;
+        }
+
+        .search-btn {
+            border: none;
+            background-color: var(--moods-green);
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .search-btn:hover {
+            background-color: var(--moods-green-dark);
         }
 
         .content-wrap {
-            padding: 24px 28px;
+            padding: 20px 26px;
         }
 
         .btn {
@@ -151,9 +214,9 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            padding: 9px 15px;
-            border-radius: 9px;
-            font-size: 0.88rem;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.84rem;
             font-weight: 600;
             text-decoration: none;
             border: 1px solid transparent;
@@ -187,16 +250,16 @@
         }
 
         .btn-sm {
-            padding: 6px 11px;
-            font-size: 0.8rem;
-            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            border-radius: 7px;
         }
 
         .alert {
-            padding: 12px 16px;
+            padding: 11px 15px;
             border-radius: 10px;
-            margin-bottom: 18px;
-            font-size: 0.88rem;
+            margin-bottom: 16px;
+            font-size: 0.85rem;
         }
 
         .alert-success {
@@ -218,6 +281,10 @@
             .sidebar {
                 width: 100%;
             }
+            .search-pill {
+                width: 100%;
+                min-width: 0;
+            }
         }
     </style>
     @stack('styles')
@@ -229,33 +296,58 @@
                 <div class="sidebar-brand">
                     <div class="brand-badge">MS</div>
                     <div>
-                        <p class="brand-name">Moods Station</p>
-                        <span class="brand-role">Modul Pesanan</span>
+                        <p class="brand-name">Mood Station</p>
+                        <span class="brand-role">Admin Cafe</span>
                     </div>
                 </div>
 
                 <nav class="nav-menu">
+                    <a href="{{ route('orders.index') }}" class="nav-item is-muted">
+                        Dashboard
+                    </a>
                     <a href="{{ route('orders.index') }}" class="nav-item active">
                         Pesanan &amp; Bayar
+                    </a>
+                    <a href="{{ route('orders.index', ['service_type' => 'dine-in']) }}" class="nav-item is-muted">
+                        Dine-In Orders
+                    </a>
+                    <a href="{{ route('orders.index', ['service_type' => 'pick-up']) }}" class="nav-item is-muted">
+                        Pick-Up Orders
                     </a>
                 </nav>
             </div>
 
             <div class="sidebar-footer">
-                <div><strong>Anggota 4</strong></div>
-                <div>Order Management</div>
+                <div class="avatar-circle">MS</div>
+                <div>
+                    <div><strong>Order Staff</strong></div>
+                    <div class="footer-sub">Manajemen Pesanan</div>
+                </div>
             </div>
         </aside>
 
         <div class="main-area">
             <header class="topbar">
                 <div>
-                    <h1>@yield('heading', 'Manajemen Pesanan')</h1>
-                    <p>@yield('subheading', 'Kelola pesanan masuk, status proses, dan rincian item pesanan.')</p>
+                    <h1>@yield('heading', 'Pesanan & Bayar')</h1>
+                    <p>@yield('subheading', 'Kelola pesanan masuk, tipe layanan dine-in/pick-up, dan rincian item pesanan.')</p>
                 </div>
-                <div>
-                    <a href="{{ route('orders.index') }}" class="btn btn-outline btn-sm">Refresh Daftar</a>
-                </div>
+
+                <form method="GET" action="{{ route('orders.index') }}" class="search-pill">
+                    @if (request()->filled('service_type'))
+                        <input type="hidden" name="service_type" value="{{ request('service_type') }}">
+                    @endif
+                    @if (request()->filled('status'))
+                        <input type="hidden" name="status" value="{{ request('status') }}">
+                    @endif
+                    <input
+                        type="search"
+                        name="search"
+                        value="{{ request('search') }}"
+                        placeholder="Cari pesanan atau pelanggan..."
+                    >
+                    <button type="submit" class="search-btn">Cari</button>
+                </form>
             </header>
 
             <main class="content-wrap">

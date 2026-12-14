@@ -24,6 +24,21 @@ class OrderController extends Controller
             $query->where('service_type', $request->string('service_type'));
         }
 
+        if ($request->filled('search')) {
+            $term = trim((string) $request->string('search'));
+            $numericId = (int) preg_replace('/\D/', '', $term);
+
+            $query->where(function ($sub) use ($term, $numericId) {
+                $sub->whereHas('user', function ($userQuery) use ($term) {
+                    $userQuery->where('name', 'like', '%' . $term . '%');
+                });
+
+                if ($numericId > 0) {
+                    $sub->orWhere('id', $numericId);
+                }
+            });
+        }
+
         $orders = $query->paginate(10)->withQueryString();
         $users = User::orderBy('name')->get();
         $menus = Schema::hasTable('menus') ? DB::table('menus')->orderBy('name')->get() : collect();
