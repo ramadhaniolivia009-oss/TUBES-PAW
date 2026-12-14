@@ -8,7 +8,7 @@
 <style>
     .board-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.58fr) minmax(305px, 1fr);
+        grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
         gap: 20px;
         align-items: start;
     }
@@ -30,15 +30,17 @@
 
     .card-title {
         margin: 0;
-        font-size: 0.98rem;
+        font-size: 1.02rem;
         font-weight: 700;
         color: var(--ink);
+        line-height: 1.25;
     }
 
     .card-sub {
-        margin: 3px 0 0;
-        font-size: 0.72rem;
+        margin: 4px 0 0;
+        font-size: 0.74rem;
         color: var(--muted);
+        line-height: 1.35;
     }
 
     .card-count {
@@ -126,15 +128,16 @@
     .pill-cancelled { background: #fee4e2; color: #912018; }
 
     .trash-btn {
-        width: 30px;
-        height: 30px;
-        border-radius: 7px;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
         border: 1px solid #f5c2be;
         background-color: #ffffff;
         color: #c92a2a;
         display: grid;
         place-items: center;
         cursor: pointer;
+        flex-shrink: 0;
     }
 
     .trash-btn:hover {
@@ -142,44 +145,54 @@
     }
 
     .form-group {
-        margin-bottom: 12px;
+        margin-bottom: 13px;
     }
 
     .form-group label {
         display: block;
-        font-size: 0.74rem;
+        font-size: 0.76rem;
         font-weight: 600;
         color: var(--ink);
-        margin-bottom: 5px;
+        margin-bottom: 6px;
     }
 
     .form-input {
         width: 100%;
-        padding: 8px 11px;
+        padding: 9px 12px;
         border: 1px solid #d5dbd8;
         border-radius: 8px;
         font-size: 0.78rem;
         color: var(--ink);
         background-color: #ffffff;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-input::placeholder {
+        color: #9aa39f;
     }
 
     .form-input:focus {
         outline: none;
         border-color: var(--moods-green);
+        box-shadow: 0 0 0 3px rgba(20, 77, 61, 0.08);
     }
 
     .form-note {
-        font-size: 0.68rem;
+        font-size: 0.7rem;
         color: var(--muted);
-        margin-top: 4px;
+        margin-top: 5px;
     }
 
     .item-box {
-        border: 1px solid var(--line);
+        border: 1px solid #dfe4e1;
         background-color: #fafcfb;
-        border-radius: 10px;
-        padding: 11px;
-        margin-bottom: 8px;
+        border-radius: 12px;
+        padding: 13px 14px;
+        margin-bottom: 10px;
+    }
+
+    .item-box:last-child {
+        margin-bottom: 0;
     }
 
     .form-footer {
@@ -187,9 +200,9 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        margin-top: 16px;
-        padding-top: 14px;
-        border-top: 1px solid var(--line);
+        margin-top: 18px;
+        padding-top: 15px;
+        border-top: 1px solid #e6eae8;
     }
 
     .empty-state {
