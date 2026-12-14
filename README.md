@@ -56,3 +56,13 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+---
+
+## Manajemen Menu Cafe (`menu`)
+
+- **Halaman Web Customer:** `/menu` (katalog menu *Dine In* / *Delivery*, filter kategori, pencarian, dan detail menu)
+- **Halaman Web Admin:** `/admin/menu` (kelola data master menu: daftar, tambah, edit, hapus dengan validasi *server-side*)
+- **REST API (`GET`):**
+  - `GET /api/menu` (mendukung filter `?category=...`)
+  - `GET /api/menu/{id}` (detail menu aktif)

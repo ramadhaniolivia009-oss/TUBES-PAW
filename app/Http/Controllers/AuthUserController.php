@@ -8,13 +8,12 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\URL;
 
 class AuthUserController extends Controller
 {
     public function showScreen(string $screen = 'welcome')
     {
-        $allowed = ['welcome', 'signup', 'signin', 'phone', 'otp', 'reset', 'splash'];
+        $allowed = ['welcome', 'signup', 'signin', 'reset', 'splash'];
         $viewName = in_array($screen, $allowed, true) ? $screen : 'welcome';
 
         return view("auth.{$viewName}");
@@ -23,6 +22,7 @@ class AuthUserController extends Controller
     public function register(RegisterUserRequest $request)
 {
     $data = $request->validated();
+
 
     $user = User::create([
         'name' => $data['name'],
@@ -81,6 +81,7 @@ class AuthUserController extends Controller
         ->route('auth.screen', ['screen' => 'signin'])
         ->with('status', 'Verifikasi berhasil. Silakan login menggunakan akun Anda.');
 }
+
 
     public function sendResetCode(Request $request)
     {

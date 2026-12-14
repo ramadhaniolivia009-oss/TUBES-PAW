@@ -32,6 +32,7 @@
                 @csrf
 
                 <div class="ms-input-group">
+
                   <input
     type="text"
     name="email"
@@ -41,6 +42,7 @@
     autocomplete="email"
     required
 >
+
                 </div>
 
                 <div class="ms-input-group">

@@ -14,12 +14,30 @@ class MoodsUserSeeder extends Seeder
 
         $accounts = [
             [
-                'name' => 'Neonal Okta',
+                'name' => 'Moods Station Official',
+                'email' => 'hello@moodsstation.local',
+                'password' => 'LOCKED_COMPANY_EMAIL_NO_LOGIN',
+                'phone' => '081200000000',
+                'role' => 'admin',
+                'is_active' => 0,
+            ],
+            [
+                'name' => 'Company Admin Moods Station',
+                'email' => 'admin-company@moodsstation.local',
+                'password' => 'LOCKED_ADMIN_COMPANY_EMAIL_NO_LOGIN',
+                'phone' => '081200000099',
+                'role' => 'admin',
+                'is_active' => 0,
+            ],
+            [
+                'name' => 'Admin Cafe Moods',
                 'email' => 'okta.admin@moodstation_cafe.com',
                 'phone' => '0812-9000-1122',
                 'role' => 'admin',
                 'is_active' => 1,
+
                 'password' => $passwordHash,
+
             ],
             [
                 'name' => 'Bestari Siregar',
@@ -35,7 +53,9 @@ class MoodsUserSeeder extends Seeder
                 'phone' => '0812-3456-7890',
                 'role' => 'customer',
                 'is_active' => 1,
+
                 'password' => $passwordHash,
+
             ],
             [
                 'name' => 'Agni Olivia',

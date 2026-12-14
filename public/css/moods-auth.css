@@ -166,23 +166,6 @@
   display: inline-block;
 }
 
-.ms-phone-box {
-  display: flex;
-  align-items: center;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 10px 12px;
-  margin-bottom: 18px;
-  gap: 8px;
-}
-
-.ms-phone-box input {
-  border: none;
-  outline: none;
-  width: 100%;
-  font-size: 14px;
-}
-
 .ms-keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

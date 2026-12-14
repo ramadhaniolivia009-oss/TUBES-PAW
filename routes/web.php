@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\AuthUserController;
+use App\Http\Controllers\MenuController;
 use App\Http\Middleware\EnsureInternalAdmin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,7 +14,17 @@ Route::get('/', function () {
     return view('auth.welcome');
 })->name('home');
 
+
 // 2. Halaman Login Admin Desktop
+
+// 1b. Katalog Menu Customer
+Route::get('/menu', [MenuController::class, 'index'])->name('menus.index');
+Route::get('/menu/{menu}', [MenuController::class, 'show'])
+    ->whereNumber('menu')
+    ->name('menus.show');
+
+// 2. Halaman Login Admin Desktop ("Hai! Masuk Admin" sesuai Desktop-6)
+
 Route::get('/admin/login', function () {
     return view('admin.login');
 })->name('admin.login');
@@ -51,7 +62,7 @@ Route::post('/admin/login', function (Request $request) {
 
 // 3. Halaman Autentikasi Customer
 Route::get('/preview/{screen}', function (string $screen) {
-    $allowed = ['welcome', 'signup', 'signin', 'phone', 'otp', 'reset', 'splash'];
+    $allowed = ['welcome', 'signup', 'signin', 'reset', 'splash'];
     abort_unless(in_array($screen, $allowed, true), 404);
     return view("auth.{$screen}");
 })->name('auth.preview');
@@ -60,10 +71,6 @@ Route::get('/auth/{screen?}', [AuthUserController::class, 'showScreen'])->name('
 Route::post('/auth/register', [AuthUserController::class, 'register'])->name('auth.register');
 Route::post('/auth/login', [AuthUserController::class, 'login'])->name('auth.login');
 Route::post('/auth/reset', [AuthUserController::class, 'sendResetCode'])->name('auth.reset');
-Route::post('/auth/whatsapp/send', [AuthUserController::class, 'sendWhatsAppLink'])->name('auth.whatsapp.send');
-Route::get('/auth/whatsapp/verify/{user}', [AuthUserController::class, 'verifyWhatsAppLink'])
-    ->middleware('signed')
-    ->name('auth.whatsapp.verify');
 
 Route::post('/auth/logout', function (Request $request) {
     Auth::logout();
@@ -84,6 +91,16 @@ Route::middleware('auth')->group(function () {
         })->name('dashboard');
 
         Route::resource('users', AdminUserController::class)->except(['show']);
+
+        // CRUD Menu Admin
+        Route::prefix('menu')->name('menus.')->group(function () {
+            Route::get('/', [MenuController::class, 'adminIndex'])->name('index');
+            Route::get('/create', [MenuController::class, 'create'])->name('create');
+            Route::post('/', [MenuController::class, 'store'])->name('store');
+            Route::get('/{menu}/edit', [MenuController::class, 'edit'])->name('edit');
+            Route::put('/{menu}', [MenuController::class, 'update'])->name('update');
+            Route::delete('/{menu}', [MenuController::class, 'destroy'])->name('destroy');
+        });
     });
 
     // Rute lama dialihkan ke dashboard/users
