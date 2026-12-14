@@ -58,7 +58,7 @@ Route::post('/admin/login', function (Request $request) {
 
 // 3. Halaman Autentikasi Customer (Mobile Card sesuai Figma)
 Route::get('/preview/{screen}', function (string $screen) {
-    $allowed = ['welcome', 'signup', 'signin', 'phone', 'otp', 'reset', 'splash'];
+    $allowed = ['welcome', 'signup', 'signin', 'reset', 'splash'];
     abort_unless(in_array($screen, $allowed, true), 404);
     return view("auth.{$screen}");
 })->name('auth.preview');
@@ -67,10 +67,6 @@ Route::get('/auth/{screen?}', [AuthUserController::class, 'showScreen'])->name('
 Route::post('/auth/register', [AuthUserController::class, 'register'])->name('auth.register');
 Route::post('/auth/login', [AuthUserController::class, 'login'])->name('auth.login');
 Route::post('/auth/reset', [AuthUserController::class, 'sendResetCode'])->name('auth.reset');
-Route::post('/auth/whatsapp/send', [AuthUserController::class, 'sendWhatsAppLink'])->name('auth.whatsapp.send');
-Route::get('/auth/whatsapp/verify/{user}', [AuthUserController::class, 'verifyWhatsAppLink'])
-    ->middleware('signed')
-    ->name('auth.whatsapp.verify');
 
 Route::post('/auth/logout', function (Request $request) {
     Auth::logout();

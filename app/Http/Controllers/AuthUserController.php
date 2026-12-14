@@ -8,13 +8,12 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\URL;
 
 class AuthUserController extends Controller
 {
     public function showScreen(string $screen = 'welcome')
     {
-        $allowed = ['welcome', 'signup', 'signin', 'phone', 'otp', 'reset', 'splash'];
+        $allowed = ['welcome', 'signup', 'signin', 'reset', 'splash'];
         $viewName = in_array($screen, $allowed, true) ? $screen : 'welcome';
 
         return view("auth.{$viewName}");
@@ -28,55 +27,13 @@ class AuthUserController extends Controller
             'name' => $data['name'],
             'email' => strtolower($data['email']),
             'password' => Hash::make($data['password']),
-            'phone' => $data['phone'] ?? null,
             'role' => $data['role'],
-            'is_active' => 0,
-            'otp_code' => null,
+            'is_active' => 1,
         ]);
 
         Auth::login($user);
 
-        return redirect()->route('auth.screen', ['screen' => 'phone']);
-    }
-
-    public function sendWhatsAppLink(Request $request)
-    {
-        $request->validate([
-            'phone' => ['required', 'string', 'max:25'],
-        ]);
-
-        $phone = preg_replace('/\D+/', '', (string) $request->input('phone'));
-        if (str_starts_with($phone, '0')) {
-            $phone = '62' . substr($phone, 1);
-        } elseif (!str_starts_with($phone, '62')) {
-            $phone = '62' . $phone;
-        }
-
-        $user = $request->user();
-        if ($user) {
-            $user->update(['phone' => $phone]);
-            $link = URL::temporarySignedRoute(
-                'auth.whatsapp.verify',
-                now()->addMinutes(30),
-                ['user' => $user->id]
-            );
-        } else {
-            $link = route('auth.screen', ['screen' => 'splash']);
-        }
-
-        $text = urlencode("Halo Moods Station, berikut link verifikasi Anda:\n{$link}");
-
-        return redirect()->away("https://wa.me/{$phone}?text={$text}");
-    }
-
-    public function verifyWhatsAppLink(Request $request, User $user)
-    {
-        $user->update(['is_active' => 1]);
-        Auth::login($user);
-
-        return redirect()
-            ->route('auth.screen', ['screen' => 'splash'])
-            ->with('status', 'Verifikasi melalui link WhatsApp berhasil.');
+        return redirect()->route('auth.screen', ['screen' => 'splash']);
     }
 
     public function sendResetCode(Request $request)
