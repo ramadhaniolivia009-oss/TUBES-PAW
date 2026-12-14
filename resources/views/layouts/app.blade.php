@@ -37,7 +37,7 @@
 
         /* Sidebar */
         .sidebar {
-            width: 224px;
+            width: 228px;
             background-color: var(--dark-bar);
             color: #ffffff;
             display: flex;
@@ -54,8 +54,8 @@
         }
 
         .brand-logo {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             background: linear-gradient(135deg, #1b6b52 0%, #268466 55%, #d9822b 100%);
             display: grid;
@@ -83,15 +83,15 @@
             padding: 8px 12px;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 6px;
         }
 
         .side-link {
             display: flex;
             align-items: center;
             gap: 11px;
-            padding: 10px 13px;
-            border-radius: 10px;
+            padding: 11px 16px;
+            border-radius: 999px;
             text-decoration: none;
             color: #c5cdc9;
             font-size: 0.82rem;
@@ -116,7 +116,8 @@
         .side-link.is-active {
             background-color: var(--moods-green);
             color: #ffffff;
-            font-weight: 600;
+            font-weight: 700;
+            border-radius: 999px;
         }
 
         .sidebar-bottom {
@@ -317,9 +318,10 @@
             <div>
                 <div class="brand-box">
                     <div class="brand-logo" aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9">
-                            <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
-                            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M5 14.5V10.5C5 8.8 6.3 7.5 8 7.5C9.1 7.5 10.1 8.1 10.6 9C11.1 8.1 12.1 7.5 13.2 7.5C14.9 7.5 16.2 8.8 16.2 10.5V14.5" stroke="#f28b30" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M10.6 9V14.5" stroke="#f28b30" stroke-width="2.2" stroke-linecap="round"/>
+                            <text x="12" y="20.2" text-anchor="middle" fill="#ffffff" font-size="4.2" font-weight="700" font-family="sans-serif">Mood Station</text>
                         </svg>
                     </div>
                     <div>
@@ -334,7 +336,7 @@
                         <span>Dashboard</span>
                     </a>
                     <a href="{{ route('orders.index') }}" class="side-link is-active">
-                        <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12h6"></path><path d="M9 16h6"></path></svg>
+                        <svg viewBox="0 0 24 24"><path d="M4 3h16v18l-3-2-2.5 2L12 19l-2.5 2L7 19l-3 2V3z"></path><path d="M8 8h8"></path><path d="M8 12h6"></path></svg>
                         <span>Pesanan &amp; Bayar</span>
                     </a>
                     <a href="{{ route('orders.index', ['service_type' => 'dine-in']) }}" class="side-link">
