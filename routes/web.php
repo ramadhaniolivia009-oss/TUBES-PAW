@@ -1,5 +1,6 @@
 <?php
 
+<<<<<<< HEAD
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\AuthUserController;
@@ -105,3 +106,23 @@ Route::middleware(['auth', EnsureInternalAdmin::class])
         Route::put('/{id}', [UserApiController::class, 'update'])->whereNumber('id');
         Route::delete('/{id}', [UserApiController::class, 'destroy'])->whereNumber('id');
     });
+=======
+use App\Http\Controllers\MenuController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', fn () => redirect()->route('menus.index'));
+
+Route::get('/menu', [MenuController::class, 'index'])->name('menus.index');
+Route::get('/menu/{menu}', [MenuController::class, 'show'])
+    ->whereNumber('menu')
+    ->name('menus.show');
+
+Route::prefix('admin/menu')->name('admin.menus.')->group(function () {
+    Route::get('/', [MenuController::class, 'adminIndex'])->name('index');
+    Route::get('/create', [MenuController::class, 'create'])->name('create');
+    Route::post('/', [MenuController::class, 'store'])->name('store');
+    Route::get('/{menu}/edit', [MenuController::class, 'edit'])->name('edit');
+    Route::put('/{menu}', [MenuController::class, 'update'])->name('update');
+    Route::delete('/{menu}', [MenuController::class, 'destroy'])->name('destroy');
+});
+>>>>>>> origin/milestone/m11/moods-products
