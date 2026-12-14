@@ -25,47 +25,64 @@ class OrderController extends Controller
         }
 
         $orders = $query->paginate(10)->withQueryString();
-
-        return view('orders.index', compact('orders'));
-    }
-
-    public function create(): View
-    {
         $users = User::orderBy('name')->get();
         $menus = Schema::hasTable('menus') ? DB::table('menus')->orderBy('name')->get() : collect();
         $tables = Schema::hasTable('tables') ? DB::table('tables')->orderBy('id')->get() : collect();
 
-        return view('orders.create', compact('users', 'menus', 'tables'));
+        $selectedOrder = null;
+        if ($request->filled('selected')) {
+            $selectedOrder = Order::with('items')->find($request->integer('selected'));
+        }
+
+        return view('orders.index', compact('orders', 'users', 'menus', 'tables', 'selectedOrder'));
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $this->validateOrder($request);
+        $validated = $request->validate([
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'service_type' => ['required', 'in:dine-in,pick-up'],
+            'table_id' => ['nullable', 'required_if:service_type,dine-in', 'integer'],
+            'status' => ['nullable', 'in:pending,processing,completed,cancelled'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.menu_id' => ['required', 'integer'],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.unit_price' => ['nullable', 'numeric', 'min:0'],
+            'items.*.note' => ['nullable', 'string', 'max:255'],
+        ]);
 
         DB::transaction(function () use ($validated) {
             $totalPrice = 0;
             $preparedItems = [];
 
             foreach ($validated['items'] as $item) {
-                $unitPrice = $this->resolveMenuPrice((int) $item['menu_id'], $item['unit_price'] ?? null);
-                $quantity = (int) $item['quantity'];
-                $subtotal = $unitPrice * $quantity;
+                $menuPrice = isset($item['unit_price']) ? (float) $item['unit_price'] : 0;
+
+                if (Schema::hasTable('menus')) {
+                    $menu = DB::table('menus')->where('id', $item['menu_id'])->first();
+                    if ($menu && isset($menu->price)) {
+                        $menuPrice = (float) $menu->price;
+                    }
+                }
+
+                $qty = (int) $item['quantity'];
+                $subtotal = $menuPrice * $qty;
                 $totalPrice += $subtotal;
 
                 $preparedItems[] = [
-                    'menu_id'  => (int) $item['menu_id'],
-                    'quantity' => $quantity,
-                    'note'     => $item['note'] ?? null,
+                    'menu_id' => (int) $item['menu_id'],
+                    'quantity' => $qty,
                     'subtotal' => $subtotal,
+                    'note' => $item['note'] ?? null,
                 ];
             }
 
             $order = Order::create([
-                'user_id'      => (int) $validated['user_id'],
-                'table_id'     => $validated['service_type'] === 'dine-in' ? ($validated['table_id'] ?? null) : null,
+                'user_id' => (int) $validated['user_id'],
                 'service_type' => $validated['service_type'],
-                'total_price'  => $totalPrice,
-                'status'       => $validated['status'] ?? 'pending',
+                'table_id' => $validated['service_type'] === 'dine-in' ? (int) $validated['table_id'] : null,
+                'total_price' => $totalPrice,
+                'status' => $validated['status'] ?? 'pending',
             ]);
 
             $order->items()->createMany($preparedItems);
@@ -73,54 +90,55 @@ class OrderController extends Controller
 
         return redirect()
             ->route('orders.index')
-            ->with('success', 'Pesanan berhasil dibuat.');
-    }
-
-    public function show(Order $order): View
-    {
-        $order->load(['user', 'items']);
-
-        return view('orders.show', compact('order'));
-    }
-
-    public function edit(Order $order): View
-    {
-        $order->load('items');
-        $users = User::orderBy('name')->get();
-        $menus = Schema::hasTable('menus') ? DB::table('menus')->orderBy('name')->get() : collect();
-        $tables = Schema::hasTable('tables') ? DB::table('tables')->orderBy('id')->get() : collect();
-
-        return view('orders.edit', compact('order', 'users', 'menus', 'tables'));
+            ->with('success', 'Pesanan baru berhasil disimpan.');
     }
 
     public function update(Request $request, Order $order): RedirectResponse
     {
-        $validated = $this->validateOrder($request);
+        $validated = $request->validate([
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'service_type' => ['required', 'in:dine-in,pick-up'],
+            'table_id' => ['nullable', 'required_if:service_type,dine-in', 'integer'],
+            'status' => ['required', 'in:pending,processing,completed,cancelled'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.menu_id' => ['required', 'integer'],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.unit_price' => ['nullable', 'numeric', 'min:0'],
+            'items.*.note' => ['nullable', 'string', 'max:255'],
+        ]);
 
         DB::transaction(function () use ($validated, $order) {
             $totalPrice = 0;
             $preparedItems = [];
 
             foreach ($validated['items'] as $item) {
-                $unitPrice = $this->resolveMenuPrice((int) $item['menu_id'], $item['unit_price'] ?? null);
-                $quantity = (int) $item['quantity'];
-                $subtotal = $unitPrice * $quantity;
+                $menuPrice = isset($item['unit_price']) ? (float) $item['unit_price'] : 0;
+
+                if (Schema::hasTable('menus')) {
+                    $menu = DB::table('menus')->where('id', $item['menu_id'])->first();
+                    if ($menu && isset($menu->price)) {
+                        $menuPrice = (float) $menu->price;
+                    }
+                }
+
+                $qty = (int) $item['quantity'];
+                $subtotal = $menuPrice * $qty;
                 $totalPrice += $subtotal;
 
                 $preparedItems[] = [
-                    'menu_id'  => (int) $item['menu_id'],
-                    'quantity' => $quantity,
-                    'note'     => $item['note'] ?? null,
+                    'menu_id' => (int) $item['menu_id'],
+                    'quantity' => $qty,
                     'subtotal' => $subtotal,
+                    'note' => $item['note'] ?? null,
                 ];
             }
 
             $order->update([
-                'user_id'      => (int) $validated['user_id'],
-                'table_id'     => $validated['service_type'] === 'dine-in' ? ($validated['table_id'] ?? null) : null,
+                'user_id' => (int) $validated['user_id'],
                 'service_type' => $validated['service_type'],
-                'total_price'  => $totalPrice,
-                'status'       => $validated['status'] ?? $order->status,
+                'table_id' => $validated['service_type'] === 'dine-in' ? (int) $validated['table_id'] : null,
+                'total_price' => $totalPrice,
+                'status' => $validated['status'],
             ]);
 
             $order->items()->delete();
@@ -129,58 +147,18 @@ class OrderController extends Controller
 
         return redirect()
             ->route('orders.index')
-            ->with('success', 'Pesanan berhasil diperbarui.');
+            ->with('success', 'Data pesanan berhasil diperbarui.');
     }
 
     public function destroy(Order $order): RedirectResponse
     {
-        $order->delete();
+        DB::transaction(function () use ($order) {
+            $order->items()->delete();
+            $order->delete();
+        });
 
         return redirect()
             ->route('orders.index')
             ->with('success', 'Pesanan berhasil dihapus.');
-    }
-
-    private function validateOrder(Request $request): array
-    {
-        $menuRule = Schema::hasTable('menus')
-            ? ['required', 'integer', 'exists:menus,id']
-            : ['required', 'integer', 'min:1'];
-
-        $tableRule = Schema::hasTable('tables')
-            ? ['nullable', 'integer', 'exists:tables,id', 'required_if:service_type,dine-in']
-            : ['nullable', 'integer', 'min:1', 'required_if:service_type,dine-in'];
-
-        return $request->validate([
-            'user_id'            => ['required', 'integer', 'exists:users,id'],
-            'service_type'       => ['required', 'in:dine-in,pick-up'],
-            'table_id'           => $tableRule,
-            'status'             => ['nullable', 'in:pending,processing,completed,cancelled'],
-            'items'              => ['required', 'array', 'min:1'],
-            'items.*.menu_id'    => $menuRule,
-            'items.*.quantity'   => ['required', 'integer', 'min:1', 'max:100'],
-            'items.*.note'       => ['nullable', 'string', 'max:255'],
-            'items.*.unit_price' => ['nullable', 'numeric', 'min:0'],
-        ], [
-            'user_id.required'          => 'Pelanggan wajib dipilih.',
-            'service_type.required'     => 'Tipe layanan wajib dipilih (dine-in atau pick-up).',
-            'table_id.required_if'      => 'Meja wajib dipilih untuk pesanan dine-in.',
-            'items.required'            => 'Minimal harus ada 1 item menu dalam pesanan.',
-            'items.*.menu_id.required'  => 'Menu wajib dipilih.',
-            'items.*.quantity.required' => 'Jumlah porsi wajib diisi.',
-            'items.*.quantity.min'      => 'Jumlah porsi minimal 1.',
-        ]);
-    }
-
-    private function resolveMenuPrice(int $menuId, mixed $fallbackPrice): float
-    {
-        if (Schema::hasTable('menus')) {
-            $menu = DB::table('menus')->where('id', $menuId)->first();
-            if ($menu && isset($menu->price)) {
-                return (float) $menu->price;
-            }
-        }
-
-        return is_numeric($fallbackPrice) ? (float) $fallbackPrice : 0.0;
     }
 }
