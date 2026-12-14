@@ -8,12 +8,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-// 1. Halaman Utama (http://127.0.0.1:8000) -> Tampilan Welcome Customer + Tombol Login Admin
+// 1. Halaman Utama
 Route::get('/', function () {
     return view('auth.welcome');
 })->name('home');
 
-// 2. Halaman Login Admin Desktop ("Hai! Masuk Admin" sesuai Desktop-6)
+// 2. Halaman Login Admin Desktop
 Route::get('/admin/login', function () {
     return view('admin.login');
 })->name('admin.login');
@@ -49,7 +49,7 @@ Route::post('/admin/login', function (Request $request) {
     ])->withInput();
 })->name('admin.login.submit');
 
-// 3. Halaman Autentikasi Customer (Mobile Card sesuai Figma)
+// 3. Halaman Autentikasi Customer
 Route::get('/preview/{screen}', function (string $screen) {
     $allowed = ['welcome', 'signup', 'signin', 'phone', 'otp', 'reset', 'splash'];
     abort_unless(in_array($screen, $allowed, true), 404);
@@ -76,9 +76,6 @@ Route::post('/auth/logout', function (Request $request) {
 Route::middleware('auth')->group(function () {
     Route::get('/customer', [AuthUserController::class, 'customerArea'])->name('customer.external');
     Route::get('/customer/home', [AuthUserController::class, 'customerArea'])->name('customer.home');
-    Route::get('/internal/admin/stok', function () {
-        return redirect()->route('admin.dashboard');
-    })->middleware(EnsureInternalAdmin::class)->name('admin.stok');
 
     // Dashboard & CRUD User Admin
     Route::prefix('admin')->middleware(EnsureInternalAdmin::class)->name('admin.')->group(function () {
@@ -89,7 +86,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('users', AdminUserController::class)->except(['show']);
     });
 
-    // Rute lama dialihkan ke dashboard/users supaya tidak nyasar ke stok
+    // Rute lama dialihkan ke dashboard/users
     Route::get('/internal/admin', fn () => redirect()->route('admin.dashboard'))->name('admin.internal');
     Route::get('/internal/admin/users', fn () => redirect()->route('admin.users.index'))->name('admin.users');
     Route::get('/admin/internal', fn () => redirect()->route('admin.dashboard'))->name('admin.internal.home');

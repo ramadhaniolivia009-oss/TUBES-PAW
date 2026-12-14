@@ -41,17 +41,21 @@ class RegisterUserRequest extends FormRequest
                 );
             }
 
-            if ($role === 'customer') {
-                foreach ($forbiddenCustomerDomains as $blockedDomain) {
-                    if ($blockedDomain !== '' && str_ends_with($email, $blockedDomain)) {
-                        $validator->errors()->add(
-                            'email',
-                            "Email dengan domain {$blockedDomain} khusus admin dan tidak dapat dipakai register customer."
-                        );
-                        break;
-                    }
-                }
-            }
+if ($role === 'customer') {
+    foreach ($forbiddenCustomerDomains as $blockedDomain) {
+        if ($blockedDomain !== '' && str_ends_with($email, $blockedDomain)) {
+
+            $validator->errors()->forget('email');
+
+            $validator->errors()->add(
+                'email',
+                "Email dengan domain {$blockedDomain} khusus admin dan tidak dapat dipakai register customer."
+            );
+
+            break;
+        }
+    }
+}
         });
     }
 }
