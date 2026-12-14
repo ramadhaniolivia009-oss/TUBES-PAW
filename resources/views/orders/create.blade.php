@@ -443,11 +443,20 @@
             || old('service_type') === 'dine_in';
     }
 
-    $items = !empty($cartItems) ? $cartItems : [
-        ['item_name' => 'Caramel Latte', 'variant' => 'Hot', 'image' => 'images/menu/Americano.png', 'unit_price' => 9000, 'quantity' => 1],
-        ['item_name' => 'Dimsum', 'variant' => 'Snack', 'image' => 'images/menu/Mie Goreng.png', 'unit_price' => 11000, 'quantity' => 1],
-        ['item_name' => 'Choco Mood', 'variant' => 'Dessert', 'image' => 'images/menu/Teh Manis.png', 'unit_price' => 23000, 'quantity' => 1],
-    ];
+    // Tambahan: item khusus mode take_away / pick_up saat $cartItems kosong
+    $items = !empty($cartItems) ? $cartItems : (
+        $isDineInFlow
+            ? [
+                ['item_name' => 'Americano', 'variant' => 'Iced/ Hot', 'image' => 'images/menu/Americano.png', 'unit_price' => 18600, 'quantity' => 1],
+                ['item_name' => 'Teh Manis', 'variant' => 'Iced/Hot', 'image' => 'images/menu/Teh Manis.png', 'unit_price' => 6000, 'quantity' => 1],
+                ['item_name' => 'Mie Goreng Telur', 'variant' => 'Makanan Ringan', 'image' => 'images/menu/Mie Goreng.png', 'unit_price' => 15800, 'quantity' => 1],
+            ]
+            : [
+                ['item_name' => 'Caramel Latte', 'variant' => 'Hot', 'image' => 'images/menu/Caramel Latte.png', 'unit_price' => 9000, 'quantity' => 1],
+                ['item_name' => 'Dimsum', 'variant' => 'Snack', 'image' => 'images/menu/Dimsum.png', 'unit_price' => 11000, 'quantity' => 1],
+                ['item_name' => 'Choco Mood', 'variant' => 'Dessert', 'image' => 'images/menu/Choco Mood.png', 'unit_price' => 23000, 'quantity' => 1],
+            ]
+    );
 
     $selectedTakeAwayMode = old('take_away_mode', request()->query('submode') === 'pick_up' ? 'pick_up' : 'take_away');
     $tableNumberValue = (string) ($tableNumber ?? session('dine_in_table_number', '08'));

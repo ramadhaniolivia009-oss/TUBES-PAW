@@ -38,38 +38,76 @@ class OrderController extends Controller
             session(['dine_in_table_number' => $request->string('table')->toString()]);
         }
 
+        $queryMode = $request->query('mode');
+
+        if ($queryMode === 'dine_in') {
+            $isDineIn = true;
+        } elseif (in_array($queryMode, ['take_away', 'pick_up'], true)) {
+            $isDineIn = false;
+        } else {
+            $isDineIn = $request->has('dine_in')
+                ? $request->boolean('dine_in')
+                : true;
+        }
+
         $cartItems = $this->resolveCartItems($request);
 
         if (empty($cartItems)) {
-            $cartItems = [
-                [
-                    'product_id' => 1,
-                    'item_name'  => 'Americano',
-                    'variant'    => 'Iced/ Hot',
-                    'unit_price' => 18600,
-                    'quantity'   => 1,
-                    'image'      => asset('images/menu/Americano.png'),
-                ],
-                [
-                    'product_id' => 2,
-                    'item_name'  => 'Teh Manis',
-                    'variant'    => 'Iced/Hot',
-                    'unit_price' => 6000,
-                    'quantity'   => 1,
-                    'image'      => asset('images/menu/Teh Manis.png'),
-                ],
-                [
-                    'product_id' => 3,
-                    'item_name'  => 'Mie Goreng Telur',
-                    'variant'    => 'Makanan Ringan',
-                    'unit_price' => 15800,
-                    'quantity'   => 1,
-                    'image'      => asset('images/menu/Mie Goreng.png'),
-                ],
-            ];
+            $cartItems = $isDineIn
+                ? [
+                    [
+                        'product_id' => 1,
+                        'item_name'  => 'Americano',
+                        'variant'    => 'Iced/ Hot',
+                        'unit_price' => 18600,
+                        'quantity'   => 1,
+                        'image'      => asset('images/menu/Americano.png'),
+                    ],
+                    [
+                        'product_id' => 2,
+                        'item_name'  => 'Teh Manis',
+                        'variant'    => 'Iced/Hot',
+                        'unit_price' => 6000,
+                        'quantity'   => 1,
+                        'image'      => asset('images/menu/Teh Manis.png'),
+                    ],
+                    [
+                        'product_id' => 3,
+                        'item_name'  => 'Mie Goreng Telur',
+                        'variant'    => 'Makanan Ringan',
+                        'unit_price' => 15800,
+                        'quantity'   => 1,
+                        'image'      => asset('images/menu/Mie Goreng.png'),
+                    ],
+                ]
+                : [
+                    [
+                        'product_id' => 4,
+                        'item_name'  => 'Caramel Latte',
+                        'variant'    => 'Hot',
+                        'unit_price' => 9000,
+                        'quantity'   => 1,
+                        'image'      => asset('images/menu/Caramel Latte.png'),
+                    ],
+                    [
+                        'product_id' => 5,
+                        'item_name'  => 'Dimsum',
+                        'variant'    => 'Snack',
+                        'unit_price' => 11000,
+                        'quantity'   => 1,
+                        'image'      => asset('images/menu/Dimsum.png'),
+                    ],
+                    [
+                        'product_id' => 6,
+                        'item_name'  => 'Choco Mood',
+                        'variant'    => 'Dessert',
+                        'unit_price' => 23000,
+                        'quantity'   => 1,
+                        'image'      => asset('images/menu/Choco Mood.png'),
+                    ],
+                ];
         }
 
-        $isDineIn = $request->query('mode') === 'dine_in' || $request->boolean('dine_in', true);
         $tableNumber = (string) session('dine_in_table_number', '08');
         $paymentMethod = (string) session('dine_in_payment_method', 'mandiri_2143');
         $discountAmount = (int) session('dine_in_discount', 0);

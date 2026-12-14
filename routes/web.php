@@ -21,3 +21,12 @@ Route::get('/orders/{order}/status', [OrderController::class, 'status'])->name('
 
 Route::get('/kitchen/orders', [OrderController::class, 'kitchenIndex'])->name('kitchen.orders.index');
 Route::patch('/kitchen/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('kitchen.orders.status');
+
+Route::prefix('admin/orders')->name('admin.orders.')->group(function () {
+    Route::get('/payments', function () {
+        return view('orders.admin_payments');
+    })->name('payments');
+
+    Route::patch('/{order}/status', [OrderController::class, 'updateStatus'])->name('status');
+    Route::delete('/{order}', [OrderController::class, 'destroy'])->name('destroy');
+});
