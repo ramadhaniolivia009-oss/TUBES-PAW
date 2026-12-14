@@ -40,7 +40,7 @@ class AdminUserController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.users.index', [
+        return view('admin.index', [
             'users' => $users,
             'search' => $search,
             'role' => $role,

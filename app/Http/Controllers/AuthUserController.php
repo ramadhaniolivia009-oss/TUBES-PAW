@@ -20,21 +20,68 @@ class AuthUserController extends Controller
     }
 
     public function register(RegisterUserRequest $request)
-    {
-        $data = $request->validated();
+{
+    $data = $request->validated();
 
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => strtolower($data['email']),
-            'password' => Hash::make($data['password']),
-            'role' => $data['role'],
-            'is_active' => 1,
+
+    $user = User::create([
+        'name' => $data['name'],
+        'email' => strtolower($data['email']),
+        'password' => Hash::make($data['password']),
+        'phone' => null,
+        'role' => 'customer',
+        'is_active' => 1,
+        'otp_code' => null,
+    ]);
+
+    return redirect()
+        ->route('auth.screen', ['screen' => 'signin'])
+        ->with('status', 'Pendaftaran berhasil! Silakan login menggunakan akun Anda.');
+}
+    public function sendWhatsAppLink(Request $request)
+    {
+        $request->validate([
+            'phone' => ['required', 'string', 'max:25'],
         ]);
 
-        Auth::login($user);
+        $phone = preg_replace('/\D+/', '', (string) $request->input('phone'));
+        if (str_starts_with($phone, '0')) {
+            $phone = '62' . substr($phone, 1);
+        } elseif (!str_starts_with($phone, '62')) {
+            $phone = '62' . $phone;
+        }
 
-        return redirect()->route('auth.screen', ['screen' => 'splash']);
+        $user = $request->user();
+        if ($user) {
+            $user->update(['phone' => $phone]);
+            $link = URL::temporarySignedRoute(
+                'auth.whatsapp.verify',
+                now()->addMinutes(30),
+                ['user' => $user->id]
+            );
+        } else {
+            $link = route('auth.screen', ['screen' => 'splash']);
+        }
+
+        $text = urlencode("Halo Moods Station, berikut link verifikasi Anda:\n{$link}");
+
+        return redirect()->away("https://wa.me/{$phone}?text={$text}");
     }
+
+    public function verifyWhatsAppLink(Request $request, User $user)
+{
+    $user->update(['is_active' => 1]);
+
+    Auth::logout();
+
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()
+        ->route('auth.screen', ['screen' => 'signin'])
+        ->with('status', 'Verifikasi berhasil. Silakan login menggunakan akun Anda.');
+}
+
 
     public function sendResetCode(Request $request)
     {
@@ -46,37 +93,49 @@ class AuthUserController extends Controller
     }
 
     public function login(LoginUserRequest $request)
-    {
-        $credentials = $request->validated();
-        $email = strtolower($credentials['email']);
-        $user = User::where('email', $email)->first();
+{
+    $credentials = $request->validated();
+    $email = strtolower($credentials['email']);
+    $user = User::where('email', $email)->first();
 
-        if (!$user) {
-            return back()->withErrors(['email' => 'Email atau password salah.'])->withInput();
-        }
-
-        $lockedPrefix = (string) config('moods_user.locked_password_prefix', 'LOCKED_');
-        if ((int) $user->is_active !== 1 || str_starts_with((string) $user->password, $lockedPrefix)) {
-            return back()->withErrors([
-                'email' => 'Email company dikunci dan tidak dapat digunakan untuk login.',
-            ]);
-        }
-
-        $companyDomain = strtolower((string) config('moods_user.admin_company_domain', '@moodstation_cafe.com'));
-        if ($user->role === 'admin' && !str_ends_with($email, $companyDomain)) {
-            return back()->withErrors([
-                'email' => "Login admin wajib memakai email company ({$companyDomain}).",
-            ]);
-        }
-
-        if (!Hash::check($credentials['password'], $user->password)) {
-            return back()->withErrors(['password' => 'Email atau password salah.'])->withInput();
-        }
-
-        Auth::login($user);
-
-        return redirect()->route('auth.screen', ['screen' => 'splash']);
+    if (!$user) {
+        return back()->withErrors([
+            'email' => 'Email atau password salah.'
+        ])->withInput();
     }
+
+    $lockedPrefix = (string) config('moods_user.locked_password_prefix', 'LOCKED_');
+
+    if ((int) $user->is_active !== 1 || str_starts_with((string) $user->password, $lockedPrefix)) {
+        return back()->withErrors([
+            'email' => 'Akun belum aktif atau tidak dapat digunakan untuk login.'
+        ])->withInput();
+    }
+
+    $companyDomain = strtolower((string) config('moods_user.admin_company_domain', '@moodstation_cafe.com'));
+
+    if ($user->role === 'admin' && !str_ends_with($email, $companyDomain)) {
+        return back()->withErrors([
+            'email' => "Login admin wajib memakai email company ({$companyDomain})."
+        ])->withInput();
+    }
+
+    if (!Hash::check($credentials['password'], $user->password)) {
+        return back()->withErrors([
+            'password' => 'Email atau password salah.'
+        ])->withInput();
+    }
+
+    Auth::login($user);
+
+    $request->session()->regenerate();
+
+    if ($user->role === 'admin') {
+        return redirect()->route('admin.internal');
+    }
+
+    return redirect()->route('customer.home');
+}
 
     public function customerArea(Request $request)
     {
@@ -89,23 +148,15 @@ class AuthUserController extends Controller
     }
 
     public function internalAdminArea(Request $request)
-    {
-        $user = $request->user();
-        if (!$user || $user->role !== 'admin' || (int) $user->is_active !== 1) {
-            abort(403, 'Akses ditolak: customer tidak diizinkan mengakses web internal admin.');
-        }
+{
+    $user = $request->user();
 
-        $users = User::select('id', 'name', 'email', 'phone', 'role', 'is_active', 'created_at')
-            ->orderByDesc('id')
-            ->get();
-
-        $selectedUser = $request->query('user_id')
-            ? User::select('id', 'name', 'email', 'phone', 'role', 'is_active', 'created_at')
-                ->find((int) $request->query('user_id'))
-            : null;
-
-        return view('users.admin_internal', compact('user', 'users', 'selectedUser'));
+    if (!$user || $user->role !== 'admin' || (int) $user->is_active !== 1) {
+        abort(403, 'Akses ditolak: customer tidak diizinkan mengakses web internal admin.');
     }
+
+    return view('admin.dashboard', compact('user'));
+}
 
     public function logout(Request $request)
     {

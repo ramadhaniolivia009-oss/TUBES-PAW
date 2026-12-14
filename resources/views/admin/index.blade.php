@@ -1,273 +1,340 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User & Akun — Moods Station</title>
-    <style>
-        :root {
-            --sidebar-bg: #232826;
-            --sidebar-text: #c9d1ce;
-            --bg-page: #f3f5f4;
-            --bg-card: #ffffff;
-            --green-dark: #0c4a39;
-            --green-hover: #083629;
-            --text-main: #18221e;
-            --text-muted: #68736e;
-            --border-soft: #e3e7e4;
-            --input-bg: #f8faf9;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg-page);
-            color: var(--text-main);
-            display: flex;
-            min-height: 100vh;
-        }
-        .ms-sidebar {
-            width: 225px;
-            background: var(--sidebar-bg);
-            color: var(--sidebar-text);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 20px 14px;
-            flex-shrink: 0;
-        }
-        .ms-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 4px 8px 22px;
-        }
-        .ms-brand-logo {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            object-fit: cover;
-            background: var(--green-dark);
-        }
-        .ms-brand-name { font-size: 14px; font-weight: 700; color: #fff; }
-        .ms-brand-sub { font-size: 11px; color: #9aa5a0; }
-        .ms-nav { display: flex; flex-direction: column; gap: 6px; }
-        .ms-nav-item {
-            display: block;
-            padding: 10px 14px;
-            border-radius: 10px;
-            color: var(--sidebar-text);
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 500;
-        }
-        .ms-nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
-        .ms-nav-item.active {
-            background: var(--green-dark);
-            color: #fff;
-            font-weight: 600;
-        }
-        .ms-sidebar-footer {
-            border-top: 1px solid rgba(255,255,255,0.08);
-            padding-top: 14px;
-            font-size: 12px;
-        }
-        .ms-user-name { color: #fff; font-weight: 600; }
-        .ms-user-role { color: #9aa5a0; font-size: 11px; }
+@extends('admin.layout')
 
-        .ms-main {
-            flex: 1;
-            padding: 24px 28px;
-            min-width: 0;
-        }
-        .ms-topbar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 20px;
-        }
-        .ms-page-title { margin: 0; font-size: 22px; font-weight: 700; }
-        .ms-page-sub { margin: 3px 0 0; font-size: 13px; color: var(--text-muted); }
-        .ms-search-input {
-            background: #fff;
-            border: 1px solid var(--border-soft);
-            border-radius: 999px;
-            padding: 9px 16px;
-            font-size: 13px;
-            width: 240px;
-        }
+@section('title', 'User & Akun — Mood Station')
+@section('header_title', 'User & Akun')
+@section('header_subtitle', 'Kelola akun admin, kasir, dan pelanggan terdaftar.')
+@section('search_action', route('admin.users.index'))
 
-        .ms-alert-success {
-            background: #e9f6ef;
-            color: var(--green-dark);
-            border: 1px solid #b7e1c9;
-            padding: 10px 14px;
-            border-radius: 10px;
-            margin-bottom: 14px;
-            font-size: 13px;
-        }
-        .ms-alert-error {
-            background: #fdeceb;
-            color: #b42318;
-            border: 1px solid #f7c5c1;
-            padding: 10px 14px;
-            border-radius: 10px;
-            margin-bottom: 14px;
-            font-size: 13px;
-        }
+@push('styles')
+<style>
+    .filter-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+    }
+    .pill-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-tab {
+        padding: 7px 15px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        text-decoration: none;
+        background: #ffffff;
+        color: #2b3531;
+        border: 1px solid #d5dbd8;
+    }
+    .pill-tab.active {
+        background: #0c4a39;
+        color: #ffffff;
+        border-color: #0c4a39;
+    }
+    .btn-primary-green {
+        background: #0c4a39;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 16px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+    .btn-secondary-white {
+        background: #ffffff;
+        color: #2b3531;
+        border: 1px solid #d5dbd8;
+        border-radius: 8px;
+        padding: 8px 15px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .user-grid {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        gap: 18px;
+        align-items: start;
+    }
+    .user-table-card { padding: 0; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead tr { background: #f3f5f4; }
+    th {
+        text-align: left;
+        font-size: 11px;
+        font-weight: 600;
+        color: #6b7671;
+        padding: 12px 16px;
+        border-bottom: 1px solid #e6eae8;
+    }
+    td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #eef1ef;
+        vertical-align: middle;
+    }
+    tr.row-selected { background: #f4f7f5; }
+    .badge-verified {
+        background: #dcfce7;
+        color: #15803d;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    .badge-otp {
+        background: #fef3c7;
+        color: #b45309;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 10.5px;
+        font-weight: 600;
+        display: inline-block;
+        text-align: center;
+        line-height: 1.25;
+    }
+    .edit-btn {
+        color: #0c4a39;
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 11.5px;
+    }
+    .field { margin-bottom: 13px; }
+    .field label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: #2b3531;
+        margin-bottom: 6px;
+    }
+    .field input, .field select {
+        width: 100%;
+        padding: 9px 11px;
+        border: 1px solid #d5dcd8;
+        border-radius: 8px;
+        background: #ffffff;
+        font-size: 12px;
+        color: #18221e;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .security-box {
+        background: #f1f4f2;
+        border: 1px solid #dfe5e2;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 11px;
+        color: #5c6762;
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        margin: 6px 0 16px;
+        line-height: 1.4;
+    }
+    .btn-trash {
+        background: #ffffff;
+        border: 1px solid #fecaca;
+        color: #dc2626;
+        border-radius: 8px;
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+    @media (max-width: 960px) {
+        .user-grid { grid-template-columns: 1fr; }
+    }
+</style>
+@endpush
 
-        .ms-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            border: 1px dashed #9ec5e8;
-            border-radius: 14px;
-            padding: 10px 14px;
-            background: rgba(255,255,255,0.65);
-            margin-bottom: 16px;
-        }
-        .ms-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-        .ms-tab {
-            padding: 6px 14px;
-            border-radius: 999px;
-            border: 1px solid var(--border-soft);
-            background: #fff;
-            color: var(--text-main);
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 600;
-        }
-        .ms-tab.active {
-            background: var(--green-dark);
-            color: #fff;
-            border-color: var(--green-dark);
-        }
-        .ms-btn-primary {
-            background: var(--green-dark);
-            color: #fff;
-            text-decoration: none;
-            padding: 9px 15px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-        }
-        .ms-btn-primary:hover { background: var(--green-hover); }
+@section('content')
+    <div class="filter-row">
+        <div class="pill-tabs">
+            <a href="{{ route('admin.users.index') }}" class="pill-tab {{ ($role ?? '') === '' ? 'active' : '' }}">Semua ({{ $counts['all'] ?? count($users ?? []) }})</a>
+            <a href="{{ route('admin.users.index', ['role' => 'admin']) }}" class="pill-tab {{ ($role ?? '') === 'admin' ? 'active' : '' }}">Admin</a>
+            <a href="{{ route('admin.users.index', ['role' => 'kasir']) }}" class="pill-tab {{ ($role ?? '') === 'kasir' ? 'active' : '' }}">Kasir</a>
+            <a href="{{ route('admin.users.index', ['role' => 'customer']) }}" class="pill-tab {{ ($role ?? '') === 'customer' ? 'active' : '' }}">Pelanggan</a>
+        </div>
+        <a href="{{ route('admin.users.index', ['new' => 1]) }}" class="btn-primary-green">
+            <i class="fa-solid fa-user-plus"></i> Tambah User
+        </a>
+    </div>
 
-        .ms-grid {
-            display: grid;
-            grid-template-columns: 1.55fr 1fr;
-            gap: 18px;
-            align-items: start;
-        }
-        @media (max-width: 960px) {
-            .ms-grid { grid-template-columns: 1fr; }
-            body { flex-direction: column; }
-            .ms-sidebar { width: 100%; }
-        }
-        .ms-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-soft);
-            border-radius: 16px;
-            padding: 18px;
-        }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td {
-            padding: 12px 10px;
-            text-align: left;
-            border-bottom: 1px solid #eef1ef;
-            vertical-align: middle;
-        }
-        th { color: var(--text-muted); font-size: 12px; font-weight: 600; }
-        .ms-code { font-size: 11px; color: var(--text-muted); display: block; margin-top: 2px; }
-        .ms-subtext { font-size: 11px; color: var(--text-muted); display: block; margin-top: 2px; }
+    <div class="user-grid">
+        <div class="card user-table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Akun</th>
+                        <th>Kontak</th>
+                        <th>Peran</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($users ?? [] as $item)
+                        <tr class="{{ (($selectedUser ?? null) && $selectedUser->id === $item->id) ? 'row-selected' : '' }}">
+                            <td>
+                                <div style="font-weight:700;color:#18221e;line-height:1.3;">{{ $item->name }}</div>
+                                <div style="font-size:10px;color:#7c8782;margin-top:2px;">USR-{{ str_pad((string) $item->id, 3, '0', STR_PAD_LEFT) }}</div>
+                            </td>
+                            <td>
+                                <div style="color:#2b3531;word-break:break-word;">{{ $item->email }}</div>
+                                <div style="font-size:10.5px;color:#7c8782;margin-top:2px;">{{ $item->phone ?? '-' }}</div>
+                            </td>
+                            <td style="font-weight:600;color:#2b3531;">
+                                @if ($item->role === 'admin') Admin
+                                @elseif ($item->role === 'kasir') Kasir
+                                @else Pelanggan
+                                @endif
+                            </td>
+                            <td>
+                                @if ($item->is_active)
+                                    <span class="badge-verified">Terverifikasi</span>
+                                @else
+                                    <span class="badge-otp">Menunggu<br>OTP</span>
+                                @endif
+                            </td>
+                            <td>
+                                <a href="{{ route('admin.users.index', array_merge(request()->except('new'), ['edit' => $item->id])) }}" class="edit-btn">Edit</a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" style="text-align:center;color:#7c8782;padding:24px;">Belum ada data user.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-        .badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-        .badge-verified { background: #e6f6ee; color: var(--green-dark); }
-        .badge-pending { background: #fef3c7; color: #b45309; }
+        <div class="card">
+            @if (request()->boolean('new'))
+                <h2 style="margin:0 0 16px;font-size:16px;font-weight:700;">Tambah User Baru</h2>
 
-        .ms-edit-btn {
-            background: none;
-            border: none;
-            color: var(--green-dark);
-            font-weight: 600;
-            font-size: 12px;
-            cursor: pointer;
-            padding: 0;
-        }
+                <form method="POST" action="{{ route('admin.users.store') }}">
+                    @csrf
+                    <div class="field">
+                        <label>Nama Lengkap</label>
+                        <input type="text" name="name" value="{{ old('name') }}" placeholder="Contoh: Neonal Okta" required>
+                    </div>
+                    <div class="field">
+                        <label>Email</label>
+                        <input type="text" name="email" value="{{ old('email') }}" placeholder="nama@moodstation_cafe.com" required>
+                    </div>
+                    <div class="field">
+                        <label>Nomor WhatsApp</label>
+                        <input type="text" name="phone" value="{{ old('phone') }}" placeholder="0812-9000-1122">
+                    </div>
+                    <div class="grid-2">
+                        <div class="field">
+                            <label>Peran Akun</label>
+                            <select name="role">
+                                <option value="admin">Admin</option>
+                                <option value="kasir">Kasir</option>
+                                <option value="customer" selected>Pelanggan</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Status Verifikasi</label>
+                            <select name="is_active">
+                                <option value="1" selected>Terverifikasi</option>
+                                <option value="0">Menunggu OTP</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Kata Sandi</label>
+                        <input type="password" name="password" placeholder="Minimal 6 karakter" required>
+                    </div>
+                    <div class="security-box">
+                        <i class="fa-solid fa-shield-halved" style="color:#0c4a39;margin-top:2px;"></i>
+                        <span>Kata sandi dan token autentikasi tidak pernah ditampilkan.</span>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:8px;">
+                        <a href="{{ route('admin.users.index') }}" class="btn-secondary-white">Batal</a>
+                        <button type="submit" class="btn-primary-green">
+                            <i class="fa-regular fa-floppy-disk"></i> Simpan Akun
+                        </button>
+                    </div>
+                </form>
+            @else
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                    <h2 style="margin:0;font-size:16px;font-weight:700;">
+                        Edit Akun:{{ ($selectedUser ?? null) ? ' ' . $selectedUser->name : '' }}
+                    </h2>
+                    @if ($selectedUser ?? null)
+                        <form method="POST" action="{{ route('admin.users.destroy', $selectedUser) }}" onsubmit="return confirm('Hapus akun ini?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-trash" title="Hapus Akun">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </form>
+                    @else
+                        <span class="btn-trash" style="opacity:0.45;pointer-events:none;">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </span>
+                    @endif
+                </div>
 
-        .ms-panel-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-        }
-        .ms-panel-title { margin: 0; font-size: 16px; font-weight: 700; }
-        .ms-icon-del {
-            background: #fff;
-            border: 1px solid #f7c5c1;
-            color: #b42318;
-            border-radius: 8px;
-            padding: 6px 9px;
-            cursor: pointer;
-            font-size: 13px;
-        }
-        .ms-field { margin-bottom: 12px; }
-        .ms-label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
-        .ms-input, .ms-select {
-            width: 100%;
-            background: var(--input-bg);
-            border: 1px solid var(--border-soft);
-            border-radius: 8px;
-            padding: 9px 12px;
-            font-size: 13px;
-            color: var(--text-main);
-        }
-        .ms-row-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-        .ms-info-box {
-            background: #f6f8f7;
-            border: 1px solid var(--border-soft);
-            border-radius: 10px;
-            padding: 10px 12px;
-            font-size: 12px;
-            color: var(--text-muted);
-            margin: 12px 0 16px;
-        }
-        .ms-panel-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-        }
-        .ms-btn-cancel {
-            background: #fff;
-            border: 1px solid var(--border-soft);
-            color: var(--text-main);
-            border-radius: 8px;
-            padding: 9px 14px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .ms-empty-panel {
-            font-size: 13px;
-            color: var(--text-muted);
-            padding: 20px 0;
-        }
-    </style>
-</head>
-<body></body>
+                <form method="POST" action="{{ ($selectedUser ?? null) ? route('admin.users.update', $selectedUser) : '#' }}">
+                    @csrf
+                    @if ($selectedUser ?? null)
+                        @method('PUT')
+                    @endif
+
+                    <div class="field">
+                        <label>Nama Lengkap</label>
+                        <input type="text" name="name" value="{{ old('name', $selectedUser->name ?? '') }}" {{ ($selectedUser ?? null) ? 'required' : '' }}>
+                    </div>
+                    <div class="field">
+                        <label>Email</label>
+                        <input type="text" name="email" value="{{ old('email', $selectedUser->email ?? '') }}" {{ ($selectedUser ?? null) ? 'required' : '' }}>
+                    </div>
+                    <div class="field">
+                        <label>Nomor WhatsApp</label>
+                        <input type="text" name="phone" value="{{ old('phone', $selectedUser->phone ?? '') }}">
+                    </div>
+                    <div class="grid-2">
+                        <div class="field">
+                            <label>Peran Akun</label>
+                            <select name="role">
+                                <option value="admin" {{ ($selectedUser->role ?? 'admin') === 'admin' ? 'selected' : '' }}>Admin</option>
+                                <option value="kasir" {{ ($selectedUser->role ?? '') === 'kasir' ? 'selected' : '' }}>Kasir</option>
+                                <option value="customer" {{ ($selectedUser->role ?? '') === 'customer' ? 'selected' : '' }}>Pelanggan</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Status Verifikasi</label>
+                            <select name="is_active">
+                                <option value="1" {{ ($selectedUser->is_active ?? 1) ? 'selected' : '' }}>Terverifikasi</option>
+                                <option value="0" {{ isset($selectedUser) && !$selectedUser->is_active ? 'selected' : '' }}>Menunggu OTP</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="security-box">
+                        <i class="fa-solid fa-shield-halved" style="color:#0c4a39;margin-top:2px;"></i>
+                        <span>Kata sandi dan token autentikasi tidak pernah ditampilkan.</span>
+                    </div>
+
+                    <div style="display:flex;justify-content:flex-end;gap:8px;">
+                        <a href="{{ route('admin.users.index') }}" class="btn-secondary-white">Batal</a>
+                        <button type="submit" class="btn-primary-green" {{ !($selectedUser ?? null) ? 'disabled' : '' }}>
+                            <i class="fa-regular fa-floppy-disk"></i> Simpan Akun
+                        </button>
+                    </div>
+                </form>
+            @endif
+        </div>
+    </div>
+@endsection

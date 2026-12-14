@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Operasional — Moods Station</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
         * { box-sizing: border-box; }
         body {
@@ -57,6 +58,25 @@
             background: #0c4a39;
             color: #ffffff;
             font-weight: 600;
+        }
+        .sidebar-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .avatar-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #373d3a;
+            color: #e2e8e5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
         }
         .main {
             flex: 1;
@@ -232,13 +252,14 @@
             </nav>
         </div>
 
-        <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; font-size:11px;">
-            <div style="color:#fff; font-weight:600;">{{ auth()->user()->name ?? 'Okta' }}</div>
-            <div style="color:#9aa5a0; font-size:10px; margin-bottom:8px;">Admin Moods Station</div>
-            <form method="POST" action="{{ route('auth.logout') }}">
-                @csrf
-                <button type="submit" style="background:none; border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:6px; padding:4px 9px; font-size:10px; cursor:pointer;">Keluar</button>
-            </form>
+        <div class="sidebar-footer">
+            <div class="avatar-circle">
+                <i class="fa-regular fa-user"></i>
+            </div>
+            <div style="min-width:0; flex:1;">
+                <div style="color:#ffffff; font-weight:700; font-size:13px; line-height:1.25;">Okta</div>
+                <div style="color:#8f9995; font-size:11px; line-height:1.25; margin-top:2px;">Admin Moods Station</div>
+            </div>
         </div>
     </aside>
 

@@ -2,15 +2,17 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class MoodsUserSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('users')->insertOrIgnore([
+        $passwordHash = password_hash('password123', PASSWORD_BCRYPT);
+
+        $accounts = [
             [
                 'name' => 'Moods Station Official',
                 'email' => 'hello@moodsstation.local',
@@ -30,19 +32,46 @@ class MoodsUserSeeder extends Seeder
             [
                 'name' => 'Admin Cafe Moods',
                 'email' => 'okta.admin@moodstation_cafe.com',
-                'password' => Hash::make('admin123'),
-                'phone' => '081200000001',
+                'phone' => '0812-9000-1122',
                 'role' => 'admin',
                 'is_active' => 1,
+
+                'password' => $passwordHash,
+
             ],
             [
-                'name' => 'Raka Pelanggan',
-                'email' => 'raka@example.com',
-                'password' => Hash::make('password123'),
-                'phone' => '081200000002',
+                'name' => 'Bestari Siregar',
+                'email' => 'bestari.admin@moodstation_cafe.com',
+                'phone' => '0813-4567-8910',
+                'role' => 'kasir',
+                'is_active' => 1,
+                'password' => $passwordHash,
+            ],
+            [
+                'name' => 'Qolinta Mora',
+                'email' => 'qolinta.mora@gmail.com',
+                'phone' => '0812-3456-7890',
                 'role' => 'customer',
                 'is_active' => 1,
+
+                'password' => $passwordHash,
+
             ],
-        ]);
+            [
+                'name' => 'Agni Olivia',
+                'email' => 'agni.olivia@gmail.com',
+                'phone' => '0857-1122-3344',
+                'role' => 'customer',
+                'is_active' => 0,
+                'password' => $passwordHash,
+            ],
+        ];
+
+        foreach ($accounts as $acc) {
+            User::updateOrCreate(
+                ['email' => $acc['email']],
+                $acc
+            );
+        }
     }
 }
