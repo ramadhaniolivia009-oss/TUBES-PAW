@@ -31,7 +31,7 @@
             @error('email')<div class="err">{{ $message }}</div>@enderror
         </div>
         <div class="field">
-            <label>Nomor WhatsApp</label>
+            <label>Nomor Telepon</label>
             <input type="text" name="phone" value="{{ old('phone', $user->phone) }}">
             @error('phone')<div class="err">{{ $message }}</div>@enderror
         </div>
@@ -49,7 +49,7 @@
             @error('password')<div class="err">{{ $message }}</div>@enderror
         </div>
         <div class="field">
-            <label><input type="checkbox" name="is_active" value="1" @checked(old('is_active', (bool) $user->is_active))> Terverifikasi / Aktif</label>
+            <label><input type="checkbox" name="is_active" value="1" @checked(old('is_active', (bool) $user->is_active))> Akun aktif</label>
         </div>
         <a href="{{ route('admin.users.index') }}" class="back">← Kembali</a>
         <button type="submit" class="btn">Simpan Perubahan</button>

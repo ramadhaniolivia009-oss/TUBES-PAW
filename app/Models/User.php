@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
+    use Notifiable;
+
     protected $fillable = [
         'name',
         'email',
@@ -13,11 +16,18 @@ class User extends Authenticatable
         'phone',
         'role',
         'is_active',
-        'otp_code',
     ];
 
     protected $hidden = [
         'password',
-        'otp_code',
+        'remember_token',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'password' => 'hashed',
+            'is_active' => 'integer',
+        ];
+    }
 }

@@ -18,7 +18,6 @@ class MoodsUserSeeder extends Seeder
                 'phone' => '081200000000',
                 'role' => 'admin',
                 'is_active' => 0,
-                'otp_code' => null,
             ],
             [
                 'name' => 'Company Admin Moods Station',
@@ -27,7 +26,6 @@ class MoodsUserSeeder extends Seeder
                 'phone' => '081200000099',
                 'role' => 'admin',
                 'is_active' => 0,
-                'otp_code' => null,
             ],
             [
                 'name' => 'Admin Cafe Moods',
@@ -36,7 +34,6 @@ class MoodsUserSeeder extends Seeder
                 'phone' => '081200000001',
                 'role' => 'admin',
                 'is_active' => 1,
-                'otp_code' => '12345',
             ],
             [
                 'name' => 'Raka Pelanggan',
@@ -45,7 +42,6 @@ class MoodsUserSeeder extends Seeder
                 'phone' => '081200000002',
                 'role' => 'customer',
                 'is_active' => 1,
-                'otp_code' => '12345',
             ],
         ]);
     }
