@@ -19,7 +19,7 @@
             --line: #e4e8e6;
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -57,11 +57,17 @@
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #1b6b52 0%, #268466 55%, #d9822b 100%);
-            display: grid;
-            place-items: center;
+            overflow: hidden;
             flex-shrink: 0;
-            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2);
+            background-color: #144d3d;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .brand-title {
@@ -317,12 +323,8 @@
         <aside class="sidebar">
             <div>
                 <div class="brand-box">
-                    <div class="brand-logo" aria-hidden="true">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                            <path d="M5 14.5V10.5C5 8.8 6.3 7.5 8 7.5C9.1 7.5 10.1 8.1 10.6 9C11.1 8.1 12.1 7.5 13.2 7.5C14.9 7.5 16.2 8.8 16.2 10.5V14.5" stroke="#f28b30" stroke-width="2.2" stroke-linecap="round"/>
-                            <path d="M10.6 9V14.5" stroke="#f28b30" stroke-width="2.2" stroke-linecap="round"/>
-                            <text x="12" y="20.2" text-anchor="middle" fill="#ffffff" font-size="4.2" font-weight="700" font-family="sans-serif">Mood Station</text>
-                        </svg>
+                    <div class="brand-logo">
+                        <img src="{{ asset('img/logo-cafe.png.png') }}" alt="Logo Mood Station">
                     </div>
                     <div>
                         <p class="brand-title">Mood Station</p>
