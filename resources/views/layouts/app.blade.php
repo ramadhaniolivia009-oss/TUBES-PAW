@@ -6,16 +6,17 @@
     <title>@yield('title', 'Pesanan & Bayar') — Mood Station</title>
     <style>
         :root {
-            --sidebar-bg: #1c2220;
-            --sidebar-hover: #27302d;
+            --dark-bar: #1f2422;
+            --dark-hover: #2b322f;
             --moods-green: #144d3d;
-            --moods-green-dark: #0f3b2f;
-            --moods-green-soft: #e6f1ed;
-            --bg-canvas: #e5e8e7;
-            --surface: #ffffff;
-            --text-main: #18221f;
-            --text-muted: #66736e;
-            --border-color: #dce2df;
+            --moods-green-hover: #0f3d30;
+            --moods-soft: #e4f3ec;
+            --moods-soft-text: #166543;
+            --page-bg: #d9dddc;
+            --card-bg: #ffffff;
+            --ink: #171c1a;
+            --muted: #6c7571;
+            --line: #e4e8e6;
         }
 
         * {
@@ -24,19 +25,20 @@
 
         body {
             margin: 0;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg-canvas);
-            color: var(--text-main);
+            font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--page-bg);
+            color: var(--ink);
         }
 
-        .app-shell {
+        .shell {
             display: flex;
             min-height: 100vh;
         }
 
+        /* Sidebar */
         .sidebar {
-            width: 220px;
-            background-color: var(--sidebar-bg);
+            width: 224px;
+            background-color: var(--dark-bar);
             color: #ffffff;
             display: flex;
             flex-direction: column;
@@ -44,322 +46,351 @@
             flex-shrink: 0;
         }
 
-        .sidebar-brand {
-            padding: 18px 18px 16px;
+        .brand-box {
+            padding: 18px 18px 14px;
             display: flex;
             align-items: center;
             gap: 11px;
         }
 
-        .brand-badge {
+        .brand-logo {
             width: 38px;
             height: 38px;
             border-radius: 50%;
-            background-color: var(--moods-green);
-            border: 1.5px solid rgba(255, 255, 255, 0.22);
-            color: #ffffff;
+            background: linear-gradient(135deg, #1b6b52 0%, #268466 55%, #d9822b 100%);
             display: grid;
             place-items: center;
-            font-weight: 700;
-            font-size: 0.85rem;
-            letter-spacing: 0.03em;
             flex-shrink: 0;
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2);
         }
 
-        .brand-name {
-            font-weight: 700;
-            font-size: 0.94rem;
+        .brand-title {
             margin: 0;
+            font-size: 0.92rem;
+            font-weight: 700;
             line-height: 1.2;
-        }
-
-        .brand-role {
-            font-size: 0.74rem;
-            color: #9aa7a2;
-        }
-
-        .nav-menu {
-            padding: 10px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .nav-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 13px;
-            border-radius: 9px;
-            color: #c2ccc8;
-            text-decoration: none;
-            font-size: 0.84rem;
-            font-weight: 500;
-        }
-
-        .nav-item:hover {
-            background-color: var(--sidebar-hover);
             color: #ffffff;
         }
 
-        .nav-item.active {
+        .brand-sub {
+            display: block;
+            margin-top: 2px;
+            font-size: 0.72rem;
+            color: #9aa39f;
+        }
+
+        .side-nav {
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .side-link {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 13px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #c5cdc9;
+            font-size: 0.82rem;
+            font-weight: 500;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .side-link svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+        }
+
+        .side-link:hover {
+            background-color: var(--dark-hover);
+            color: #ffffff;
+        }
+
+        .side-link.is-active {
             background-color: var(--moods-green);
             color: #ffffff;
             font-weight: 600;
         }
 
-        .nav-item.is-muted {
-            opacity: 0.75;
-        }
-
-        .sidebar-footer {
+        .sidebar-bottom {
             padding: 14px 18px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
             display: flex;
             align-items: center;
             gap: 10px;
-            font-size: 0.78rem;
-            color: #cfd8d4;
         }
 
-        .avatar-circle {
+        .user-avatar {
             width: 30px;
             height: 30px;
             border-radius: 50%;
-            background-color: #2c3532;
-            color: #dce3e0;
+            background-color: #2e3532;
+            color: #d5dcd9;
             display: grid;
             place-items: center;
-            font-weight: 600;
-            font-size: 0.76rem;
             flex-shrink: 0;
         }
 
-        .footer-sub {
-            font-size: 0.7rem;
-            color: #8f9d98;
+        .user-avatar svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
         }
 
-        .main-area {
+        .user-name {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #e6ece9;
+            line-height: 1.25;
+        }
+
+        .user-role {
+            font-size: 0.68rem;
+            color: #8f9894;
+            line-height: 1.25;
+        }
+
+        /* Main & Topbar */
+        .main-col {
             flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
-            min-width: 0;
         }
 
         .topbar {
-            background-color: var(--sidebar-bg);
+            background-color: var(--dark-bar);
             color: #ffffff;
-            padding: 18px 26px;
+            padding: 20px 28px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
+            gap: 18px;
             flex-wrap: wrap;
         }
 
-        .topbar h1 {
+        .topbar-heading {
             margin: 0;
-            font-size: 1.28rem;
+            font-size: 1.32rem;
             font-weight: 700;
+            letter-spacing: -0.015em;
             color: #ffffff;
         }
 
-        .topbar p {
-            margin: 3px 0 0;
-            font-size: 0.78rem;
-            color: #a4b1ac;
+        .topbar-desc {
+            margin: 4px 0 0;
+            font-size: 0.76rem;
+            color: #9ea7a3;
         }
 
-        .search-pill {
+        .search-box {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             background-color: #ffffff;
             border-radius: 999px;
-            padding: 4px 6px 4px 14px;
-            min-width: 240px;
+            padding: 8px 14px;
+            width: 245px;
         }
 
-        .search-pill input {
+        .search-box svg {
+            width: 15px;
+            height: 15px;
+            color: #7c8581;
+            flex-shrink: 0;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .search-box input {
             border: none;
             outline: none;
             background: transparent;
-            font-size: 0.8rem;
-            color: var(--text-main);
             width: 100%;
+            font-size: 0.78rem;
+            color: var(--ink);
         }
 
-        .search-btn {
-            border: none;
-            background-color: var(--moods-green);
-            color: #ffffff;
-            border-radius: 999px;
-            padding: 5px 11px;
-            font-size: 0.74rem;
-            font-weight: 600;
-            cursor: pointer;
+        .search-box input::placeholder {
+            color: #8a938f;
         }
 
-        .search-btn:hover {
-            background-color: var(--moods-green-dark);
+        .page-body {
+            padding: 22px 28px;
         }
 
-        .content-wrap {
-            padding: 20px 26px;
-        }
-
+        /* Buttons & Alerts */
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 7px;
             padding: 8px 14px;
             border-radius: 8px;
-            font-size: 0.84rem;
+            font-size: 0.78rem;
             font-weight: 600;
             text-decoration: none;
             border: 1px solid transparent;
             cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
-        .btn-primary {
+        .btn svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+        }
+
+        .btn-emerald {
             background-color: var(--moods-green);
             color: #ffffff;
         }
 
-        .btn-primary:hover {
-            background-color: var(--moods-green-dark);
+        .btn-emerald:hover {
+            background-color: var(--moods-green-hover);
         }
 
-        .btn-outline {
+        .btn-light {
             background-color: #ffffff;
-            color: var(--text-main);
-            border-color: var(--border-color);
+            color: var(--ink);
+            border-color: #d6dbd9;
         }
 
-        .btn-outline:hover {
-            border-color: var(--moods-green);
-            color: var(--moods-green);
-        }
-
-        .btn-danger {
-            background-color: #fff5f5;
-            color: #b42318;
-            border-color: #fecdca;
+        .btn-light:hover {
+            border-color: #aeb6b2;
+            background-color: #f8faf9;
         }
 
         .btn-sm {
             padding: 5px 10px;
-            font-size: 0.78rem;
-            border-radius: 7px;
+            font-size: 0.74rem;
         }
 
-        .alert {
+        .notice {
             padding: 11px 15px;
             border-radius: 10px;
             margin-bottom: 16px;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
         }
 
-        .alert-success {
-            background-color: var(--moods-green-soft);
-            color: var(--moods-green);
-            border: 1px solid #b8d6cb;
+        .notice-ok {
+            background-color: var(--moods-soft);
+            color: var(--moods-soft-text);
+            border: 1px solid #bce0cf;
         }
 
-        .alert-error {
+        .notice-err {
             background-color: #fef3f2;
             color: #912018;
             border: 1px solid #fecdca;
         }
 
-        @media (max-width: 900px) {
-            .app-shell {
+        @media (max-width: 920px) {
+            .shell {
                 flex-direction: column;
             }
             .sidebar {
                 width: 100%;
             }
-            .search-pill {
+            .search-box {
                 width: 100%;
-                min-width: 0;
             }
         }
     </style>
     @stack('styles')
 </head>
 <body>
-    <div class="app-shell">
+    <div class="shell">
         <aside class="sidebar">
             <div>
-                <div class="sidebar-brand">
-                    <div class="brand-badge">MS</div>
+                <div class="brand-box">
+                    <div class="brand-logo" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9">
+                            <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+                            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+                        </svg>
+                    </div>
                     <div>
-                        <p class="brand-name">Mood Station</p>
-                        <span class="brand-role">Admin Cafe</span>
+                        <p class="brand-title">Mood Station</p>
+                        <span class="brand-sub">Admin Cafe</span>
                     </div>
                 </div>
 
-                <nav class="nav-menu">
-                    <a href="{{ route('orders.index') }}" class="nav-item is-muted">
-                        Dashboard
+                <nav class="side-nav">
+                    <a href="{{ route('orders.index') }}" class="side-link">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+                        <span>Dashboard</span>
                     </a>
-                    <a href="{{ route('orders.index') }}" class="nav-item active">
-                        Pesanan &amp; Bayar
+                    <a href="{{ route('orders.index') }}" class="side-link is-active">
+                        <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12h6"></path><path d="M9 16h6"></path></svg>
+                        <span>Pesanan &amp; Bayar</span>
                     </a>
-                    <a href="{{ route('orders.index', ['service_type' => 'dine-in']) }}" class="nav-item is-muted">
-                        Dine-In Orders
+                    <a href="{{ route('orders.index', ['service_type' => 'dine-in']) }}" class="side-link">
+                        <svg viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>
+                        <span>Dine-In</span>
                     </a>
-                    <a href="{{ route('orders.index', ['service_type' => 'pick-up']) }}" class="nav-item is-muted">
-                        Pick-Up Orders
+                    <a href="{{ route('orders.index', ['service_type' => 'pick-up']) }}" class="side-link">
+                        <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                        <span>Pick-Up</span>
                     </a>
                 </nav>
             </div>
 
-            <div class="sidebar-footer">
-                <div class="avatar-circle">MS</div>
+            <div class="sidebar-bottom">
+                <div class="user-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
                 <div>
-                    <div><strong>Order Staff</strong></div>
-                    <div class="footer-sub">Manajemen Pesanan</div>
+                    <div class="user-name">Admin Kasir</div>
+                    <div class="user-role">Moods Station</div>
                 </div>
             </div>
         </aside>
 
-        <div class="main-area">
+        <div class="main-col">
             <header class="topbar">
                 <div>
-                    <h1>@yield('heading', 'Pesanan & Bayar')</h1>
-                    <p>@yield('subheading', 'Kelola pesanan masuk, tipe layanan dine-in/pick-up, dan rincian item pesanan.')</p>
+                    <h1 class="topbar-heading">@yield('heading', 'Pesanan & Bayar')</h1>
+                    <p class="topbar-desc">@yield('subheading', 'Kelola pesanan masuk, tipe layanan dine-in/pick-up, dan rincian item pesanan.')</p>
                 </div>
 
-                <form method="GET" action="{{ route('orders.index') }}" class="search-pill">
+                <form method="GET" action="{{ route('orders.index') }}" class="search-box">
                     @if (request()->filled('service_type'))
                         <input type="hidden" name="service_type" value="{{ request('service_type') }}">
                     @endif
                     @if (request()->filled('status'))
                         <input type="hidden" name="status" value="{{ request('status') }}">
                     @endif
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
                     <input
                         type="search"
                         name="search"
                         value="{{ request('search') }}"
                         placeholder="Cari pesanan atau pelanggan..."
                     >
-                    <button type="submit" class="search-btn">Cari</button>
                 </form>
             </header>
 
-            <main class="content-wrap">
+            <main class="page-body">
                 @if (session('success'))
-                    <div class="alert alert-success">
-                        {{ session('success') }}
-                    </div>
+                    <div class="notice notice-ok">{{ session('success') }}</div>
                 @endif
 
                 @if ($errors->any())
-                    <div class="alert alert-error">
-                        <strong>Ada input yang perlu diperbaiki:</strong>
+                    <div class="notice notice-err">
+                        <strong>Periksa kembali input berikut:</strong>
                         <ul style="margin: 6px 0 0 18px; padding: 0;">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
