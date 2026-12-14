@@ -8,19 +8,19 @@
 <style>
     .board-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
-        gap: 20px;
+        grid-template-columns: minmax(0, 1.56fr) minmax(320px, 1fr);
+        gap: 22px;
         align-items: start;
     }
 
-    .card {
-        background-color: var(--card-bg);
-        border: 1px solid #cfd5d2;
-        border-radius: 16px;
-        padding: 20px 22px;
+    .panel-card {
+        background-color: #ffffff;
+        border: 1px solid #d5dbd8;
+        border-radius: 18px;
+        padding: 22px 24px;
     }
 
-    .card-top {
+    .panel-top {
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
@@ -28,28 +28,29 @@
         margin-bottom: 14px;
     }
 
-    .card-title {
+    .panel-title {
         margin: 0;
-        font-size: 1.02rem;
+        font-size: 1.05rem;
         font-weight: 700;
-        color: var(--ink);
+        color: #171c1a;
+        letter-spacing: -0.01em;
         line-height: 1.25;
     }
 
-    .card-sub {
+    .panel-sub {
         margin: 4px 0 0;
-        font-size: 0.74rem;
-        color: var(--muted);
+        font-size: 0.76rem;
+        color: #6c7571;
         line-height: 1.35;
     }
 
-    .card-count {
-        font-size: 0.72rem;
-        color: var(--muted);
+    .panel-meta {
+        font-size: 0.74rem;
+        color: #6c7571;
         white-space: nowrap;
     }
 
-    .filter-bar {
+    .filter-strip {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -57,81 +58,106 @@
         margin-bottom: 14px;
     }
 
-    .filter-select {
-        padding: 6px 10px;
+    .filter-control {
+        padding: 7px 11px;
         border: 1px solid #d5dbd8;
         border-radius: 8px;
         font-size: 0.76rem;
-        color: var(--ink);
+        color: #171c1a;
         background-color: #ffffff;
     }
 
-    .data-wrap {
-        border: 1px solid #dfe4e1;
-        border-radius: 12px;
+    .table-frame {
+        border: 1px solid #d5dbd8;
+        border-radius: 14px;
         overflow-x: auto;
         background-color: #ffffff;
     }
 
-    .data-table {
+    .orders-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.78rem;
+        font-size: 0.8rem;
     }
 
-    .data-table th {
+    .orders-table th {
         text-align: left;
-        padding: 12px 14px;
-        font-size: 0.7rem;
+        padding: 13px 16px;
+        font-size: 0.74rem;
         font-weight: 600;
-        color: var(--muted);
-        border-bottom: 1px solid #e6eae8;
+        color: #5f6864;
+        border-bottom: 1px solid #e4e8e6;
+        white-space: nowrap;
     }
 
-    .data-table td {
-        padding: 13px 14px;
-        border-bottom: 1px solid #edf0ef;
-        color: var(--ink);
+    .orders-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #ecefed;
+        color: #171c1a;
         vertical-align: middle;
     }
 
-    .data-table tr:last-child td {
+    .orders-table tbody tr:last-child td {
         border-bottom: none;
     }
 
-    .data-table tr.row-picked td {
-        background-color: #f3faf6;
+    .orders-table tbody tr.row-picked td {
+        background-color: #f2faf6;
     }
 
-    .action-link {
-        color: var(--moods-green);
-        font-weight: 600;
-        font-size: 0.76rem;
+    .cell-code {
+        font-size: 0.74rem;
+        color: #4f5854;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .cell-main {
+        font-weight: 700;
+        color: #171c1a;
+    }
+
+    .cell-sub {
+        color: #6c7571;
+        font-size: 0.74rem;
+    }
+
+    .edit-link {
+        color: #144d3d;
+        font-weight: 700;
+        font-size: 0.78rem;
         text-decoration: none;
     }
 
-    .action-link:hover {
+    .edit-link:hover {
         text-decoration: underline;
     }
 
-    .pill {
+    .status-badge {
         display: inline-block;
-        padding: 3px 10px;
+        padding: 4px 12px;
         border-radius: 999px;
-        font-size: 0.68rem;
+        font-size: 0.72rem;
         font-weight: 600;
+        white-space: nowrap;
     }
 
-    .pill-pending { background: #fef3c7; color: #92400e; }
-    .pill-processing { background: #e0f2fe; color: #075985; }
-    .pill-completed { background: var(--moods-soft); color: var(--moods-soft-text); }
-    .pill-cancelled { background: #fee4e2; color: #912018; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-processing { background: #e0f2fe; color: #075985; }
+    .badge-completed { background: #dff2e8; color: #156642; }
+    .badge-cancelled { background: #fee4e2; color: #912018; }
 
-    .trash-btn {
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        border: 1px solid #f5c2be;
+    .form-divider-top {
+        padding-bottom: 16px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid #e2e6e4;
+    }
+
+    .delete-box-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        border: 1px solid #d5dbd8;
         background-color: #ffffff;
         color: #c92a2a;
         display: grid;
@@ -140,75 +166,122 @@
         flex-shrink: 0;
     }
 
-    .trash-btn:hover {
+    .delete-box-btn:hover {
         background-color: #fff5f5;
+        border-color: #f3b4b0;
     }
 
-    .form-group {
-        margin-bottom: 13px;
+    .input-group {
+        margin-bottom: 15px;
     }
 
-    .form-group label {
+    .input-label {
         display: block;
-        font-size: 0.76rem;
-        font-weight: 600;
-        color: var(--ink);
-        margin-bottom: 6px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #171c1a;
+        margin-bottom: 7px;
     }
 
-    .form-input {
+    .input-field {
         width: 100%;
-        padding: 9px 12px;
-        border: 1px solid #d5dbd8;
-        border-radius: 8px;
-        font-size: 0.78rem;
-        color: var(--ink);
+        padding: 10px 13px;
+        border: 1px solid #cfd5d2;
+        border-radius: 6px;
+        font-size: 0.84rem;
+        color: #171c1a;
         background-color: #ffffff;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .form-input::placeholder {
-        color: #9aa39f;
+    select.input-field {
+        appearance: none;
+        -webkit-appearance: none;
+        padding-right: 34px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234f5854' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
     }
 
-    .form-input:focus {
+    .input-field::placeholder {
+        color: #9ba39f;
+    }
+
+    .input-field:focus {
         outline: none;
-        border-color: var(--moods-green);
-        box-shadow: 0 0 0 3px rgba(20, 77, 61, 0.08);
+        border-color: #144d3d;
     }
 
-    .form-note {
-        font-size: 0.7rem;
-        color: var(--muted);
-        margin-top: 5px;
+    .input-hint {
+        margin-top: 6px;
+        font-size: 0.74rem;
+        color: #6c7571;
+        line-height: 1.35;
     }
 
-    .item-box {
+    .item-card-box {
         border: 1px solid #dfe4e1;
         background-color: #fafcfb;
-        border-radius: 12px;
+        border-radius: 10px;
         padding: 13px 14px;
         margin-bottom: 10px;
     }
 
-    .item-box:last-child {
+    .item-card-box:last-child {
         margin-bottom: 0;
     }
 
-    .form-footer {
+    .form-footer-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        margin-top: 18px;
-        padding-top: 15px;
-        border-top: 1px solid #e6eae8;
+        gap: 12px;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #e2e6e4;
     }
 
-    .empty-state {
+    .btn-new-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 16px;
+        border-radius: 6px;
+        border: 1px solid #cfd5d2;
+        background-color: #ffffff;
+        color: #171c1a;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn-new-outline:hover {
+        background-color: #f6f8f7;
+    }
+
+    .btn-submit-emerald {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 18px;
+        border-radius: 6px;
+        border: 1px solid #144d3d;
+        background-color: #144d3d;
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-submit-emerald:hover {
+        background-color: #0f3d30;
+    }
+
+    .empty-row-text {
         text-align: center;
-        padding: 28px 12px;
-        color: var(--muted);
+        padding: 28px 14px;
+        color: #6c7571;
         font-size: 0.78rem;
     }
 
@@ -239,24 +312,24 @@
     @endphp
 
     <div class="board-grid">
-        <section class="card">
-            <div class="card-top">
-                <h2 class="card-title">Daftar Pesanan</h2>
-                <span class="card-count">{{ $orders->total() }} pesanan terdaftar</span>
+        <section class="panel-card">
+            <div class="panel-top">
+                <h2 class="panel-title">Daftar Pesanan</h2>
+                <span class="panel-meta">{{ $orders->total() }} pesanan terdaftar</span>
             </div>
 
-            <form method="GET" action="{{ route('orders.index') }}" class="filter-bar">
+            <form method="GET" action="{{ route('orders.index') }}" class="filter-strip">
                 @if (request()->filled('search'))
                     <input type="hidden" name="search" value="{{ request('search') }}">
                 @endif
 
-                <select name="service_type" class="filter-select">
+                <select name="service_type" class="filter-control">
                     <option value="">Semua Layanan</option>
                     <option value="dine-in" @selected(request('service_type') === 'dine-in')>Dine-in</option>
                     <option value="pick-up" @selected(request('service_type') === 'pick-up')>Pick-up</option>
                 </select>
 
-                <select name="status" class="filter-select">
+                <select name="status" class="filter-control">
                     <option value="">Semua Status</option>
                     <option value="pending" @selected(request('status') === 'pending')>Pending</option>
                     <option value="processing" @selected(request('status') === 'processing')>Processing</option>
@@ -270,8 +343,8 @@
                 @endif
             </form>
 
-            <div class="data-wrap">
-                <table class="data-table">
+            <div class="table-frame">
+                <table class="orders-table">
                     <thead>
                         <tr>
                             <th>Kode</th>
@@ -283,31 +356,33 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($orders as $order)
-                            <tr class="{{ $editingOrder && $editingOrder->id === $order->id ? 'row-picked' : '' }}">
-                                <td><strong>ORD-{{ str_pad((string) $order->id, 3, '0', STR_PAD_LEFT) }}</strong></td>
-                                <td>{{ $order->user->name ?? 'User #' . $order->user_id }}</td>
-                                <td>
-                                    {{ $order->service_type === 'dine-in' ? 'Dine-in' : 'Pick-up' }}
-                                    @if ($order->service_type === 'dine-in' && $order->table_id)
-                                        <span class="card-count">· Meja #{{ $order->table_id }}</span>
-                                    @endif
-                                </td>
-                                <td><strong>Rp {{ number_format((float) $order->total_price, 0, ',', '.') }}</strong></td>
-                                <td><span class="pill pill-{{ $order->status }}">{{ ucfirst($order->status) }}</span></td>
-                                <td>
-                                    <a href="{{ route('orders.index', array_merge(request()->query(), ['selected' => $order->id])) }}" class="action-link">
-                                        Edit
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
+                        @if ($orders->isNotEmpty())
+                            @foreach ($orders as $order)
+                                <tr class="{{ $editingOrder && $editingOrder->id === $order->id ? 'row-picked' : '' }}">
+                                    <td class="cell-code">ORD-{{ str_pad((string) $order->id, 3, '0', STR_PAD_LEFT) }}</td>
+                                    <td class="cell-main">{{ $order->user->name ?? 'User #' . $order->user_id }}</td>
+                                    <td>
+                                        {{ $order->service_type === 'dine-in' ? 'Dine-in' : 'Pick-up' }}
+                                        @if ($order->service_type === 'dine-in' && $order->table_id)
+                                            <span class="cell-sub">· Meja #{{ $order->table_id }}</span>
+                                        @endif
+                                    </td>
+                                    <td><strong>Rp {{ number_format((float) $order->total_price, 0, ',', '.') }}</strong></td>
+                                    <td><span class="status-badge badge-{{ $order->status }}">{{ ucfirst($order->status) }}</span></td>
+                                    <td>
+                                        <a href="{{ route('orders.index', array_merge(request()->query(), ['selected' => $order->id])) }}" class="edit-link">
+                                            Edit
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        @else
                             <tr>
-                                <td colspan="6" class="empty-state">
-                                    Belum ada pesanan. Gunakan panel di sebelah kanan untuk membuat pesanan baru.
+                                <td colspan="6" class="empty-row-text">
+                                    Belum ada pesanan. Gunakan form di sebelah kanan untuk membuat pesanan baru.
                                 </td>
                             </tr>
-                        @endforelse
+                        @endif
                     </tbody>
                 </table>
             </div>
@@ -317,13 +392,13 @@
             </div>
         </section>
 
-        <aside class="card">
-            <div class="card-top">
+        <aside class="panel-card">
+            <div class="panel-top form-divider-top">
                 <div>
-                    <h2 class="card-title">
+                    <h2 class="panel-title">
                         {{ $editingOrder ? 'Kelola ORD-' . str_pad((string) $editingOrder->id, 3, '0', STR_PAD_LEFT) : 'Buat Pesanan Baru' }}
                     </h2>
-                    <p class="card-sub">
+                    <p class="panel-sub">
                         {{ $editingOrder ? 'Ubah status, layanan, atau item pesanan.' : 'Isi data pelanggan, layanan, dan item.' }}
                     </p>
                 </div>
@@ -332,10 +407,12 @@
                     <form action="{{ route('orders.destroy', $editingOrder) }}" method="POST" onsubmit="return confirm('Hapus pesanan ini?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="trash-btn" title="Hapus Pesanan" aria-label="Hapus Pesanan">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <button type="submit" class="delete-box-btn" title="Hapus Pesanan" aria-label="Hapus Pesanan">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
                                 <polyline points="3 6 5 6 21 6"></polyline>
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                <line x1="14" y1="11" x2="14" y2="17"></line>
                             </svg>
                         </button>
                     </form>
@@ -348,9 +425,9 @@
                     @method('PUT')
                 @endif
 
-                <div class="form-group">
-                    <label for="user_id">Pelanggan</label>
-                    <select name="user_id" id="user_id" class="form-input" required>
+                <div class="input-group">
+                    <label for="user_id" class="input-label">Pelanggan</label>
+                    <select name="user_id" id="user_id" class="input-field" required>
                         <option value="">-- Pilih Pelanggan --</option>
                         @foreach ($users as $user)
                             <option value="{{ $user->id }}" @selected((string) old('user_id', $editingOrder->user_id ?? '') === (string) $user->id)>
@@ -360,18 +437,18 @@
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label for="service_type">Tipe Layanan</label>
-                    <select name="service_type" id="service_type" class="form-input" required>
+                <div class="input-group">
+                    <label for="service_type" class="input-label">Tipe Layanan</label>
+                    <select name="service_type" id="service_type" class="input-field" required>
                         <option value="dine-in" @selected(old('service_type', $editingOrder->service_type ?? 'dine-in') === 'dine-in')>Dine-in</option>
                         <option value="pick-up" @selected(old('service_type', $editingOrder->service_type ?? '') === 'pick-up')>Pick-up</option>
                     </select>
                 </div>
 
-                <div class="form-group" id="table-field">
-                    <label for="table_id">Nomor / ID Meja</label>
+                <div class="input-group" id="table-field">
+                    <label for="table_id" class="input-label">Nomor / ID Meja</label>
                     @if ($tables->isNotEmpty())
-                        <select name="table_id" id="table_id" class="form-input">
+                        <select name="table_id" id="table_id" class="input-field">
                             <option value="">-- Pilih Meja --</option>
                             @foreach ($tables as $table)
                                 <option value="{{ $table->id }}" @selected((string) old('table_id', $editingOrder->table_id ?? '') === (string) $table->id)>
@@ -380,15 +457,15 @@
                             @endforeach
                         </select>
                     @else
-                        <input type="number" name="table_id" id="table_id" class="form-input"
+                        <input type="number" name="table_id" id="table_id" class="input-field"
                                value="{{ old('table_id', $editingOrder->table_id ?? '') }}" placeholder="Contoh: 1">
                     @endif
-                    <div class="form-note">Wajib diisi saat layanan Dine-in.</div>
+                    <div class="input-hint">Wajib diisi saat layanan Dine-in.</div>
                 </div>
 
-                <div class="form-group">
-                    <label for="status">Status Pesanan</label>
-                    <select name="status" id="status" class="form-input">
+                <div class="input-group">
+                    <label for="status" class="input-label">Status Pesanan</label>
+                    <select name="status" id="status" class="input-field">
                         <option value="pending" @selected(old('status', $editingOrder->status ?? 'pending') === 'pending')>Pending</option>
                         <option value="processing" @selected(old('status', $editingOrder->status ?? '') === 'processing')>Processing</option>
                         <option value="completed" @selected(old('status', $editingOrder->status ?? '') === 'completed')>Completed</option>
@@ -396,14 +473,14 @@
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label>Item Pesanan</label>
+                <div class="input-group">
+                    <label class="input-label">Item Pesanan</label>
                     @foreach ($itemsData as $idx => $item)
-                        <div class="item-box">
-                            <div class="form-group">
-                                <label>Menu</label>
+                        <div class="item-card-box">
+                            <div class="input-group">
+                                <label class="input-label">Menu</label>
                                 @if ($menus->isNotEmpty())
-                                    <select name="items[{{ $idx }}][menu_id]" class="form-input" required>
+                                    <select name="items[{{ $idx }}][menu_id]" class="input-field" required>
                                         <option value="">-- Pilih Menu --</option>
                                         @foreach ($menus as $menu)
                                             <option value="{{ $menu->id }}" @selected((string) ($item['menu_id'] ?? '') === (string) $menu->id)>
@@ -412,38 +489,42 @@
                                         @endforeach
                                     </select>
                                 @else
-                                    <input type="number" name="items[{{ $idx }}][menu_id]" class="form-input"
+                                    <input type="number" name="items[{{ $idx }}][menu_id]" class="input-field"
                                            value="{{ $item['menu_id'] ?? '' }}" placeholder="ID Menu (contoh: 1)" required>
                                 @endif
                             </div>
 
-                            <div class="form-group">
-                                <label>Jumlah Porsi</label>
-                                <input type="number" name="items[{{ $idx }}][quantity]" min="1" class="form-input"
+                            <div class="input-group">
+                                <label class="input-label">Jumlah Porsi</label>
+                                <input type="number" name="items[{{ $idx }}][quantity]" min="1" class="input-field"
                                        value="{{ $item['quantity'] ?? 1 }}" required>
                             </div>
 
                             @if ($menus->isEmpty())
-                                <div class="form-group">
-                                    <label>Harga Satuan Sementara (Rp)</label>
-                                    <input type="number" name="items[{{ $idx }}][unit_price]" min="0" class="form-input"
+                                <div class="input-group">
+                                    <label class="input-label">Harga Satuan Sementara (Rp)</label>
+                                    <input type="number" name="items[{{ $idx }}][unit_price]" min="0" class="input-field"
                                            value="{{ $item['unit_price'] ?? 15000 }}">
                                 </div>
                             @endif
 
-                            <div class="form-group" style="margin-bottom: 0;">
-                                <label>Catatan</label>
-                                <input type="text" name="items[{{ $idx }}][note]" class="form-input"
+                            <div class="input-group" style="margin-bottom: 0;">
+                                <label class="input-label">Catatan</label>
+                                <input type="text" name="items[{{ $idx }}][note]" class="input-field"
                                        value="{{ $item['note'] ?? '' }}" placeholder="Contoh: less sugar">
                             </div>
                         </div>
                     @endforeach
                 </div>
 
-                <div class="form-footer">
-                    <a href="{{ route('orders.index') }}" class="btn btn-light">Buat Baru</a>
-                    <button type="submit" class="btn btn-emerald">
-                        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                <div class="form-footer-bar">
+                    <a href="{{ route('orders.index') }}" class="btn-new-outline">Buat Baru</a>
+                    <button type="submit" class="btn-submit-emerald">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
                         <span>Simpan Data</span>
                     </button>
                 </div>
