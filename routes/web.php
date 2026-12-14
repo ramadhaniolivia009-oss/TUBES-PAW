@@ -1,9 +1,9 @@
 <?php
 
-<<<<<<< HEAD
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\AuthUserController;
+use App\Http\Controllers\MenuController;
 use App\Http\Middleware\EnsureInternalAdmin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,6 +13,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('auth.welcome');
 })->name('home');
+
+// 1b. Katalog Menu Customer
+Route::get('/menu', [MenuController::class, 'index'])->name('menus.index');
+Route::get('/menu/{menu}', [MenuController::class, 'show'])
+    ->whereNumber('menu')
+    ->name('menus.show');
 
 // 2. Halaman Login Admin Desktop ("Hai! Masuk Admin" sesuai Desktop-6)
 Route::get('/admin/login', function () {
@@ -88,6 +94,16 @@ Route::middleware('auth')->group(function () {
         })->name('dashboard');
 
         Route::resource('users', AdminUserController::class)->except(['show']);
+
+        // CRUD Menu Admin
+        Route::prefix('menu')->name('menus.')->group(function () {
+            Route::get('/', [MenuController::class, 'adminIndex'])->name('index');
+            Route::get('/create', [MenuController::class, 'create'])->name('create');
+            Route::post('/', [MenuController::class, 'store'])->name('store');
+            Route::get('/{menu}/edit', [MenuController::class, 'edit'])->name('edit');
+            Route::put('/{menu}', [MenuController::class, 'update'])->name('update');
+            Route::delete('/{menu}', [MenuController::class, 'destroy'])->name('destroy');
+        });
     });
 
     // Rute lama dialihkan ke dashboard/users supaya tidak nyasar ke stok
@@ -106,23 +122,3 @@ Route::middleware(['auth', EnsureInternalAdmin::class])
         Route::put('/{id}', [UserApiController::class, 'update'])->whereNumber('id');
         Route::delete('/{id}', [UserApiController::class, 'destroy'])->whereNumber('id');
     });
-=======
-use App\Http\Controllers\MenuController;
-use Illuminate\Support\Facades\Route;
-
-Route::get('/', fn () => redirect()->route('menus.index'));
-
-Route::get('/menu', [MenuController::class, 'index'])->name('menus.index');
-Route::get('/menu/{menu}', [MenuController::class, 'show'])
-    ->whereNumber('menu')
-    ->name('menus.show');
-
-Route::prefix('admin/menu')->name('admin.menus.')->group(function () {
-    Route::get('/', [MenuController::class, 'adminIndex'])->name('index');
-    Route::get('/create', [MenuController::class, 'create'])->name('create');
-    Route::post('/', [MenuController::class, 'store'])->name('store');
-    Route::get('/{menu}/edit', [MenuController::class, 'edit'])->name('edit');
-    Route::put('/{menu}', [MenuController::class, 'update'])->name('update');
-    Route::delete('/{menu}', [MenuController::class, 'destroy'])->name('destroy');
-});
->>>>>>> origin/milestone/m11/moods-products
