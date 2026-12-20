@@ -341,8 +341,8 @@
                 <div style="font-size:10px; color:#9aa5a0; margin-bottom:4px;">4 Orderan Aktif</div>
                 <div style="font-size:15px; font-weight:700;">Kelola Operasional Cafe</div>
                 <div class="ops-actions">
-                    <a href="{{ url('/internal/admin/stok') }}" class="btn-ops-green">Cek Bukti Bayar</a>
-                    <a href="{{ route('admin.users.index') }}" class="btn-ops-dark">+ Kelola User</a>
+                <a href="{{ route('admin.pembayaran.index') }}" class="btn-ops-green">Cek Bukti Bayar</a>
+                <a href="{{ route('admin.users.index') }}" class="btn-ops-dark">+ Kelola User</a>
                 </div>
             </div>
         </div>
