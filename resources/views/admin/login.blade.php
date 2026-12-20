@@ -149,12 +149,12 @@
                 @csrf
                 <div class="field">
                     <label for="email">Email</label>
-                    <input id="email" type="text" inputmode="email" name="email" value="{{ old('email', 'okta.admin@moodstation_cafe.com') }}" required>
+                    <input id="email" type="text" inputmode="email" name="email" value="{{ old('email') }}" placeholder="okta.admin@moodstation_cafe.com" autocomplete="email" required>
                 </div>
 
                 <div class="field">
                     <label for="password">Kata Sandi</label>
-                    <input id="password" type="password" name="password" value="admin123" required>
+                    <input id="password" type="password" name="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
                 </div>
 
                 <div style="font-size:12px; color:#68736e; margin-bottom:6px;">

@@ -1,21 +1,21 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\AuthUserController;
 use App\Http\Controllers\MenuController;
 use App\Http\Middleware\EnsureInternalAdmin;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 
 // 1. Halaman Utama
 Route::get('/', function () {
     return view('auth.welcome');
 })->name('home');
-
-
-// 2. Halaman Login Admin Desktop
 
 // 1b. Katalog Menu Customer
 Route::get('/menu', [MenuController::class, 'index'])->name('menus.index');
@@ -24,7 +24,6 @@ Route::get('/menu/{menu}', [MenuController::class, 'show'])
     ->name('menus.show');
 
 // 2. Halaman Login Admin Desktop ("Hai! Masuk Admin" sesuai Desktop-6)
-
 Route::get('/admin/login', function () {
     return view('admin.login');
 })->name('admin.login');
@@ -40,24 +39,41 @@ Route::post('/admin/login', function (Request $request) {
     ]);
 
     $email = strtolower(trim((string) $credentials['email']));
+    $companyDomain = strtolower((string) config('moods_user.admin_company_domain', '@moodstation_cafe.com'));
 
-    if (!str_ends_with($email, '@moodstation_cafe.com')) {
+    if (!str_ends_with($email, $companyDomain)) {
         return back()->withErrors([
-            'email' => 'Login admin wajib memakai email @moodstation_cafe.com.',
+            'email' => "Login admin wajib memakai email {$companyDomain}.",
         ])->withInput();
     }
 
-    if (Auth::attempt([
-        'email' => $credentials['email'],
-        'password' => $credentials['password'],
-    ], $request->boolean('remember'))) {
-        $request->session()->regenerate();
-        return redirect()->route('admin.dashboard');
+    $user = User::where('email', $email)->first();
+    $lockedPrefix = (string) config('moods_user.locked_password_prefix', 'LOCKED_');
+
+    if (!$user || str_starts_with((string) $user->password, $lockedPrefix) || !Hash::check($credentials['password'], $user->password)) {
+        return back()->withErrors([
+            'email' => 'Email atau kata sandi admin salah.',
+        ])->withInput();
     }
 
-    return back()->withErrors([
-        'email' => 'Email atau kata sandi admin salah.',
-    ])->withInput();
+    if ((int) $user->is_active !== 1) {
+        return back()->withErrors([
+            'email' => 'Akun admin belum aktif.',
+        ])->withInput();
+    }
+
+    $internalRoles = (array) config('moods_user.internal_roles', ['admin']);
+
+    if (!in_array($user->role, $internalRoles, true)) {
+        return back()->withErrors([
+            'email' => 'Akun ini tidak memiliki akses ke panel admin.',
+        ])->withInput();
+    }
+
+    Auth::login($user, $request->boolean('remember'));
+    $request->session()->regenerate();
+
+    return redirect()->route('admin.dashboard');
 })->name('admin.login.submit');
 
 // 3. Halaman Autentikasi Customer
@@ -81,14 +97,21 @@ Route::post('/auth/logout', function (Request $request) {
 
 // 4. Area Customer & Admin setelah Login
 Route::middleware('auth')->group(function () {
+    Route::get('/internal/admin/stok', fn () => redirect()->route('admin.orders.index'))
+    ->middleware(EnsureInternalAdmin::class)
+    ->name('admin.internal.stok');
     Route::get('/customer', [AuthUserController::class, 'customerArea'])->name('customer.external');
     Route::get('/customer/home', [AuthUserController::class, 'customerArea'])->name('customer.home');
 
-    // Dashboard & CRUD User Admin
+    // Dashboard, Pesanan, CRUD User & Menu Admin
     Route::prefix('admin')->middleware(EnsureInternalAdmin::class)->name('admin.')->group(function () {
         Route::get('/dashboard', function () {
             return view('admin.dashboard');
         })->name('dashboard');
+
+        Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
+        Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
+        Route::delete('/pesanan/{order}', [OrderController::class, 'destroy'])->name('orders.destroy');
 
         Route::resource('users', AdminUserController::class)->except(['show']);
 

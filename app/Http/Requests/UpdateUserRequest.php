@@ -27,7 +27,7 @@ class UpdateUserRequest extends FormRequest
             ],
             'password' => ['nullable', 'string', 'min:8'],
             'phone' => ['nullable', 'string', 'max:25'],
-            'role' => ['required', Rule::in(['customer', 'admin'])],
+            'role' => ['required', Rule::in((array) config('moods_user.allowed_roles', ['customer', 'admin', 'kasir']))],
             'is_active' => ['nullable', 'boolean'],
         ];
     }
@@ -43,8 +43,11 @@ class UpdateUserRequest extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
-            if ($this->input('role') === 'admin' && !str_ends_with((string) $this->input('email'), '@moodstation_cafe.com')) {
-                $validator->errors()->add('email', 'Akun admin wajib memakai @moodstation_cafe.com.');
+            $internalRoles = (array) config('moods_user.internal_roles', ['admin', 'kasir']);
+            $companyDomain = strtolower((string) config('moods_user.admin_company_domain', '@moodstation_cafe.com'));
+
+            if (in_array($this->input('role'), $internalRoles, true) && !str_ends_with((string) $this->input('email'), $companyDomain)) {
+                $validator->errors()->add('email', "Akun admin/kasir wajib memakai {$companyDomain}.");
             }
         });
     }
