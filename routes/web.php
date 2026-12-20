@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminCategoryTableController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\AuthUserController;
 use App\Http\Controllers\MenuController;
@@ -97,14 +98,21 @@ Route::post('/auth/logout', function (Request $request) {
 
 // 4. Area Customer & Admin setelah Login
 Route::middleware('auth')->group(function () {
+    Route::get('/internal/admin/stok', fn () => redirect()->route('admin.orders.index'))
+    ->middleware(EnsureInternalAdmin::class)
+    ->name('admin.internal.stok');
     Route::get('/customer', [AuthUserController::class, 'customerArea'])->name('customer.external');
     Route::get('/customer/home', [AuthUserController::class, 'customerArea'])->name('customer.home');
 
-    // Dashboard & CRUD User Admin
+    // Dashboard, Pesanan, CRUD User & Menu Admin
     Route::prefix('admin')->middleware(EnsureInternalAdmin::class)->name('admin.')->group(function () {
         Route::get('/dashboard', function () {
             return view('admin.dashboard');
         })->name('dashboard');
+
+        Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
+        Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
+        Route::delete('/pesanan/{order}', [OrderController::class, 'destroy'])->name('orders.destroy');
 
         Route::resource('users', AdminUserController::class)->except(['show']);
 
