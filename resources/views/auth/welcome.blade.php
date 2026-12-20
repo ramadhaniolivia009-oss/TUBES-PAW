@@ -96,8 +96,8 @@
         </div>
 
         <div class="admin-divider">
-            <a href="{{ route('admin.login') }}" class="admin-link">Masuk sebagai Admin Cafe (Desktop) &rarr;</a>
-        </div>
+    <a href="{{ route('admin.login') }}" class="admin-link">Masuk sebagai Admin Cafe (Desktop) &rarr;</a>
+</div>
     </div>
 </body>
 </html>
