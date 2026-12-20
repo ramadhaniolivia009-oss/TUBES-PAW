@@ -91,7 +91,15 @@ Route::middleware('auth')->group(function () {
         })->name('dashboard');
 
         Route::resource('users', AdminUserController::class)->except(['show']);
+       Route::get('/pembayaran', [\App\Http\Controllers\Admin\PembayaranController::class, 'index'])
+    ->name('pembayaran.index');
 
+Route::post('/pembayaran', [\App\Http\Controllers\Admin\PembayaranController::class, 'store'])
+    ->name('pembayaran.store');
+
+Route::get('/pembayaran/{id}/bukti', [\App\Http\Controllers\Admin\PembayaranController::class, 'bukti'])
+    ->whereNumber('id')
+    ->name('pembayaran.bukti');
         // CRUD Menu Admin
         Route::prefix('menu')->name('menus.')->group(function () {
             Route::get('/', [MenuController::class, 'adminIndex'])->name('index');
