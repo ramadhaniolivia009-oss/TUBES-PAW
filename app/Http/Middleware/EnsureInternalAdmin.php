@@ -11,8 +11,10 @@ class EnsureInternalAdmin
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        if (!$user || $user->role !== 'admin' || (int)$user->is_active !== 1) {
-            abort(403, 'Akses ditolak: customer tidak diizinkan mengakses web internal admin.');
+        $internalRoles = (array) config('moods_user.internal_roles', ['admin', 'kasir']);
+
+        if (!$user || !in_array($user->role, $internalRoles, true) || (int) $user->is_active !== 1) {
+            abort(403, 'Akses ditolak: akun Anda tidak diizinkan mengakses web internal admin.');
         }
 
         return $next($request);

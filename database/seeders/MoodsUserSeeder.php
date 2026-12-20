@@ -19,7 +19,7 @@ class MoodsUserSeeder extends Seeder
                 'password' => 'LOCKED_COMPANY_EMAIL_NO_LOGIN',
                 'phone' => '081200000000',
                 'role' => 'admin',
-                'is_active' => 0,
+                'is_active' => 1,
             ],
             [
                 'name' => 'Company Admin Moods Station',
@@ -27,43 +27,50 @@ class MoodsUserSeeder extends Seeder
                 'password' => 'LOCKED_ADMIN_COMPANY_EMAIL_NO_LOGIN',
                 'phone' => '081200000099',
                 'role' => 'admin',
-                'is_active' => 0,
+                'is_active' => 1,
             ],
             [
                 'name' => 'Admin Cafe Moods',
                 'email' => 'okta.admin@moodstation_cafe.com',
+                'password' => 'admin123',
                 'phone' => '0812-9000-1122',
                 'role' => 'admin',
                 'is_active' => 1,
 
-                'password' => $passwordHash,
 
             ],
             [
                 'name' => 'Bestari Siregar',
                 'email' => 'bestari.admin@moodstation_cafe.com',
+                'password' => 'admin123',
                 'phone' => '0813-4567-8910',
                 'role' => 'kasir',
                 'is_active' => 1,
-                'password' => $passwordHash,
+            
             ],
             [
                 'name' => 'Qolinta Mora',
-                'email' => 'qolinta.mora@gmail.com',
+                'email' => 'qolinta.admin@moodstation_cafe.com',
+                'password' => 'admin123',
                 'phone' => '0812-3456-7890',
-                'role' => 'customer',
+                'role' => 'admin',
                 'is_active' => 1,
-
-                'password' => $passwordHash,
-
             ],
             [
                 'name' => 'Agni Olivia',
-                'email' => 'agni.olivia@gmail.com',
+                'email' => 'agni.admin@moodstation_cafe.com',
+                'password' => 'admin123',
                 'phone' => '0857-1122-3344',
                 'role' => 'customer',
-                'is_active' => 0,
-                'password' => $passwordHash,
+                'is_active' => 1,
+            ],
+              [
+                'name' => 'Moods Station Official',
+                'email' => 'admin@moodsstation.com',
+                'password' => 'admin123',
+                'phone' => '081200000000',
+                'role' => 'admin',
+                'is_active' => 1,
             ],
         ];
 

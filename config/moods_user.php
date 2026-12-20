@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'allowed_roles' => ['customer', 'admin'],
+    'allowed_roles' => ['customer', 'admin', 'kasir'],
+    'internal_roles' => ['admin', 'kasir'],
     'default_role' => 'customer',
 
     'admin_company_domain' => '@moodstation_cafe.com',

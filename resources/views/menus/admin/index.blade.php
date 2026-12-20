@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layout')
 
 @section('title', 'Menu Cafe - Mood Station Admin Cafe')
 
@@ -9,66 +9,66 @@
     $categories = $categories ?? \App\Models\Menu::CATEGORIES;
     $totalAllCount = $totalAllCount ?? $menus->total();
     $categoryCounts = $categoryCounts ?? collect();
-    $formMenu = $editingMenu ?? null;
-    $isCreateMode = request()->boolean('create') && ! $formMenu;
+    $formMenu = $editingMenu ?? ($menus->first() ?? null);
+    $isCreateMode = request()->boolean('create') && ! $editingMenu;
 @endphp
 
 <style>
-    .admin-menu-wrap {
+    .mc-page {
         width: 100%;
-        padding: 24px 28px;
-        background: #f6f8f7;
         min-height: 100vh;
+        background: #f3f5f4;
         color: #16241d;
-        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-    .admin-top-bar {
+    .mc-topbar {
+        background: #14221c;
+        color: #ffffff;
+        padding: 20px 28px;
         display: flex;
         justify-content: space-between;
-        align-items: flex-start;
+        align-items: center;
         gap: 16px;
         flex-wrap: wrap;
-        margin-bottom: 18px;
     }
-    .admin-title {
+    .mc-topbar h1 {
         margin: 0;
-        font-size: 24px;
+        font-size: 22px;
         font-weight: 700;
-        color: #132a1e;
-        line-height: 1.25;
     }
-    .admin-subtitle {
+    .mc-topbar p {
         margin: 4px 0 0;
         font-size: 13px;
-        color: #5f6f66;
+        color: #a5b4ad;
     }
-    .admin-search-form {
+    .mc-search {
         display: flex;
         align-items: center;
         gap: 8px;
-        background: #fff;
-        border: 1px solid #dce4df;
+        background: #ffffff;
         border-radius: 999px;
-        padding: 7px 14px;
-        width: 320px;
+        padding: 8px 16px;
+        width: 280px;
         max-width: 100%;
     }
-    .admin-search-form input {
+    .mc-search input {
         border: none;
         outline: none;
         width: 100%;
         font-size: 13px;
-        background: transparent;
         color: #16241d;
+        background: transparent;
     }
-    .cat-pill-row {
+    .mc-body {
+        padding: 22px 28px 36px;
+    }
+    .mc-filters {
         display: flex;
-        align-items: center;
-        gap: 8px;
         flex-wrap: wrap;
+        gap: 8px;
         margin-bottom: 14px;
     }
-    .cat-pill-btn {
+    .mc-pill {
         display: inline-flex;
         align-items: center;
         padding: 7px 14px;
@@ -76,85 +76,73 @@
         font-size: 12.5px;
         font-weight: 600;
         text-decoration: none;
-        border: 1px solid #d5dfd9;
-        background: #fff;
+        background: #ffffff;
         color: #26382f;
-        white-space: nowrap;
-        transition: all 0.15s ease;
+        border: 1px solid #d5dfd9;
     }
-    .cat-pill-btn.active {
-        background: #144d37;
-        border-color: #144d37;
-        color: #fff;
+    .mc-pill.active {
+        background: #0c4a39;
+        color: #ffffff;
+        border-color: #0c4a39;
     }
-    .btn-add-menu {
+    .mc-add-btn {
         display: inline-flex;
         align-items: center;
         gap: 8px;
         padding: 9px 16px;
         border-radius: 8px;
-        background: #144d37;
-        color: #fff;
+        background: #0c4a39;
+        color: #ffffff;
         font-size: 13px;
         font-weight: 600;
         text-decoration: none;
-        border: none;
-        cursor: pointer;
-        margin-bottom: 16px;
+        margin-bottom: 18px;
     }
-    .admin-main-grid {
+    .mc-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+        grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
         gap: 20px;
         align-items: start;
     }
     @media (max-width: 1024px) {
-        .admin-main-grid {
-            grid-template-columns: 1fr;
-        }
+        .mc-grid { grid-template-columns: 1fr; }
     }
-    .admin-card {
-        background: #fff;
-        border: 1px solid #e3eae5;
+    .mc-card {
+        background: #ffffff;
+        border: 1px solid #e1e7e4;
         border-radius: 14px;
-        box-shadow: 0 2px 10px rgba(16, 36, 26, 0.03);
+        overflow: hidden;
     }
-    .menu-table {
+    table.mc-table {
         width: 100%;
         border-collapse: collapse;
         font-size: 13px;
     }
-    .menu-table thead th {
+    table.mc-table th {
         text-align: left;
         padding: 12px 14px;
         font-size: 12px;
         font-weight: 600;
         color: #67776e;
-        border-bottom: 1px solid #edf2ee;
         background: #fafcfb;
-        white-space: nowrap;
+        border-bottom: 1px solid #edf2ee;
     }
-    .menu-table tbody td {
+    table.mc-table td {
         padding: 12px 14px;
         border-bottom: 1px solid #f1f5f2;
         vertical-align: middle;
     }
-    .menu-thumb-box {
+    table.mc-table tr:last-child td { border-bottom: none; }
+    .mc-thumb {
         width: 42px;
         height: 42px;
         border-radius: 8px;
+        object-fit: cover;
         background: #eef2ef;
         border: 1px solid #e2e8e4;
-        overflow: hidden;
         flex-shrink: 0;
     }
-    .menu-thumb-box img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
-    .stock-badge {
+    .mc-stock {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -163,44 +151,12 @@
         border-radius: 999px;
         font-size: 12px;
         font-weight: 700;
-    }
-    .stock-ok {
         background: #dcfce7;
         color: #15803d;
     }
-    .stock-low {
-        background: #fef3c7;
-        color: #b45309;
-    }
-    .form-panel {
-        padding: 18px;
-    }
-    .form-group {
-        margin-bottom: 12px;
-    }
-    .form-label {
-        display: block;
-        font-size: 12px;
-        font-weight: 600;
-        color: #27372e;
-        margin-bottom: 5px;
-    }
-    .form-control {
-        width: 100%;
-        padding: 8px 11px;
-        border-radius: 8px;
-        border: 1px solid #cfd9d3;
-        font-size: 13px;
-        color: #16241d;
-        background: #fff;
-        box-sizing: border-box;
-    }
-    .form-row-2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-    }
-    .upload-box {
+    .mc-stock.low { background: #fef3c7; color: #b45309; }
+    .mc-panel { padding: 20px; }
+    .mc-upload {
         display: flex;
         align-items: center;
         gap: 12px;
@@ -210,13 +166,36 @@
         background: #f9fbfa;
         margin-bottom: 14px;
     }
-    .form-actions {
+    .mc-field { margin-bottom: 12px; }
+    .mc-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #27372e;
+        margin-bottom: 5px;
+    }
+    .mc-field input, .mc-field select, .mc-field textarea {
+        width: 100%;
+        padding: 8px 11px;
+        border-radius: 8px;
+        border: 1px solid #cfd9d3;
+        font-size: 13px;
+        font-family: inherit;
+        background: #fff;
+        color: #16241d;
+    }
+    .mc-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .mc-actions {
         display: flex;
         justify-content: flex-end;
         gap: 8px;
         margin-top: 14px;
     }
-    .btn-reset {
+    .mc-btn-reset {
         padding: 8px 14px;
         border-radius: 8px;
         border: 1px solid #cfd9d3;
@@ -226,11 +205,11 @@
         font-weight: 600;
         text-decoration: none;
     }
-    .btn-save {
+    .mc-btn-save {
         padding: 8px 16px;
         border-radius: 8px;
         border: none;
-        background: #144d37;
+        background: #0c4a39;
         color: #fff;
         font-size: 13px;
         font-weight: 600;
@@ -238,233 +217,183 @@
     }
 </style>
 
-<div class="admin-menu-wrap">
-    <div class="admin-top-bar">
+<div class="mc-page">
+    <div class="mc-topbar">
         <div>
-            <h1 class="admin-title">Menu Cafe</h1>
-            <p class="admin-subtitle">Kelola daftar menu, varian, harga, stok harian, dan foto produk.</p>
+            <h1>Menu Cafe</h1>
+            <p>Kelola daftar menu, varian, harga, stok harian, dan foto produk.</p>
         </div>
-
-        <form method="GET" action="{{ route('admin.menus.index') }}" class="admin-search-form">
+        <form method="GET" action="{{ route('admin.menus.index') }}" class="mc-search">
             <input type="hidden" name="category" value="{{ $selectedCategory }}">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#788880" stroke-width="2">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
+            <i class="fa-solid fa-magnifying-glass" style="color:#788880;font-size:13px;"></i>
             <input type="text" name="search" value="{{ $search }}" placeholder="Cari pesanan atau menu...">
         </form>
     </div>
 
-    @if (session('success'))
-        <div style="padding:10px 14px; border-radius:10px; background:#dcfce7; color:#166534; font-size:13px; margin-bottom:14px;">
-            {{ session('success') }}
-        </div>
-    @endif
+    <div class="mc-body">
+        @if (session('success'))
+            <div style="padding:10px 14px;border-radius:10px;background:#dcfce7;color:#166534;font-size:13px;margin-bottom:14px;">
+                {{ session('success') }}
+            </div>
+        @endif
 
-    @if ($errors->any())
-        <div style="padding:10px 14px; border-radius:10px; background:#fee2e2; color:#991b1b; font-size:13px; margin-bottom:14px;">
-            <ul style="margin:0; padding-left:18px;">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    {{-- Tab Kategori Dinamis (mengikuti jumlah menu di database) --}}
-    <div class="cat-pill-row">
-        <a href="{{ route('admin.menus.index', ['category' => 'Semua', 'search' => $search]) }}"
-           class="cat-pill-btn {{ $selectedCategory === 'Semua' ? 'active' : '' }}">
-            Semua ({{ $totalAllCount }})
-        </a>
-
-        @foreach ($categories as $cat)
-            @php $count = $categoryCounts[$cat] ?? 0; @endphp
-            <a href="{{ route('admin.menus.index', ['category' => $cat, 'search' => $search]) }}"
-               class="cat-pill-btn {{ $selectedCategory === $cat ? 'active' : '' }}">
-                {{ $cat }} ({{ $count }})
+        <div class="mc-filters">
+            <a href="{{ route('admin.menus.index', ['category' => 'Semua', 'search' => $search]) }}"
+               class="mc-pill {{ $selectedCategory === 'Semua' ? 'active' : '' }}">
+                Semua ({{ $totalAllCount }})
             </a>
-        @endforeach
-    </div>
+            @foreach ($categories as $cat)
+                <a href="{{ route('admin.menus.index', ['category' => $cat, 'search' => $search]) }}"
+                   class="mc-pill {{ $selectedCategory === $cat ? 'active' : '' }}">
+                    {{ $cat }} ({{ $categoryCounts[$cat] ?? 0 }})
+                </a>
+            @endforeach
+        </div>
 
-    <div>
         <a href="{{ route('admin.menus.index', ['category' => $selectedCategory, 'search' => $search, 'create' => 1]) }}"
-           class="btn-add-menu">
+           class="mc-add-btn">
             + Tambah Menu Baru
         </a>
-    </div>
 
-    <div class="admin-main-grid">
-        {{-- Tabel Daftar Menu --}}
-        <div class="admin-card" style="overflow:hidden;">
-            <div style="overflow-x:auto;">
-                <table class="menu-table">
-                    <thead>
-                        <tr>
-                            <th>Menu</th>
-                            <th>Kategori</th>
-                            <th>Harga</th>
-                            <th>Stok</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($menus as $menu)
-                            @php
-                                $stockVal = (int) ($menu->stock ?? 0);
-                                $variantText = $menu->temp_option ?: ($menu->spice_level ?: ($menu->size_option ?: '-'));
-                            @endphp
+        <div class="mc-grid">
+            <div class="mc-card">
+                <div style="overflow-x:auto;">
+                    <table class="mc-table">
+                        <thead>
                             <tr>
-                                <td>
-                                    <div style="display:flex; align-items:center; gap:10px;">
-                                        <div class="menu-thumb-box">
-                                            <img src="{{ $menu->image_url }}" alt="{{ $menu->name }}">
-                                        </div>
-                                        <div>
-                                            <div style="font-weight:700; color:#132a1e;">{{ $menu->name }}</div>
-                                            <div style="font-size:12px; color:#6b7b72;">{{ $variantText }}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td style="color:#26382f;">{{ $menu->category }}</td>
-                                <td style="font-weight:600; color:#132a1e; white-space:nowrap;">
-                                    Rp {{ number_format((float) $menu->price, 0, ',', '.') }}
-                                </td>
-                                <td>
-                                    <span class="stock-badge {{ $stockVal <= 5 ? 'stock-low' : 'stock-ok' }}">
-                                        {{ $stockVal }}
-                                    </span>
-                                </td>
-                                <td style="white-space:nowrap;">
-                                    <a href="{{ route('admin.menus.index', ['category' => $selectedCategory, 'search' => $search, 'edit' => $menu->id]) }}"
-                                       style="color:#144d37; font-weight:700; text-decoration:none; margin-right:10px;">
-                                        Edit
-                                    </a>
-
-                                    <form method="POST" action="{{ route('admin.menus.destroy', $menu->id) }}"
-                                          style="display:inline;"
-                                          onsubmit="return confirm('Hapus menu {{ addslashes($menu->name) }}?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                                style="border:none; background:none; color:#dc2626; font-weight:600; font-size:12px; cursor:pointer; padding:0;">
-                                            Hapus
-                                        </button>
-                                    </form>
-                                </td>
+                                <th>Menu</th>
+                                <th>Kategori</th>
+                                <th>Harga</th>
+                                <th>Stok</th>
+                                <th>Aksi</th>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" style="padding:24px; text-align:center; color:#67776e;">
-                                    Belum ada menu pada kategori atau pencarian ini.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @forelse ($menus as $menu)
+                                @php
+                                    $stockVal = (int) ($menu->stock ?? 0);
+                                    $variantText = $menu->temp_option ?: ($menu->spice_level ?: ($menu->size_option ?: '-'));
+                                @endphp
+                                <tr>
+                                    <td>
+                                        <div style="display:flex;align-items:center;gap:10px;">
+                                            <img src="{{ $menu->image_url }}" alt="{{ $menu->name }}" class="mc-thumb">
+                                            <div>
+                                                <div style="font-weight:700;color:#132a1e;">{{ $menu->name }}</div>
+                                                <div style="font-size:12px;color:#6b7b72;">{{ $variantText }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ $menu->category }}</td>
+                                    <td style="font-weight:600;white-space:nowrap;">
+                                        Rp {{ number_format((float) $menu->price, 0, ',', '.') }}
+                                    </td>
+                                    <td>
+                                        <span class="mc-stock {{ $stockVal <= 5 ? 'low' : '' }}">{{ $stockVal }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('admin.menus.index', ['category' => $selectedCategory, 'search' => $search, 'edit' => $menu->id]) }}"
+                                           style="color:#0c4a39;font-weight:700;text-decoration:none;">
+                                            Edit
+                                        </a>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" style="text-align:center;padding:24px;color:#67776e;">
+                                        Belum ada menu pada kategori atau pencarian ini.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                <div style="padding:12px 14px;">
+                    {{ $menus->links() }}
+                </div>
             </div>
 
-            <div style="padding:12px 14px;">
-                {{ $menus->links() }}
-            </div>
-        </div>
-
-        {{-- Panel Form Tambah / Edit Menu --}}
-        <div class="admin-card form-panel">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
-                <h2 style="margin:0; font-size:16px; font-weight:700; color:#132a1e;">
-                    @if ($formMenu)
-                        Edit Menu: {{ $formMenu->name }}
-                    @elseif ($isCreateMode)
-                        Tambah Menu Baru
-                    @else
-                        Kelola Menu
+            <div class="mc-card mc-panel">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                    <h2 style="margin:0;font-size:16px;font-weight:700;">
+                        {{ ($formMenu && !$isCreateMode) ? 'Edit Menu: ' . $formMenu->name : 'Tambah Menu Baru' }}
+                    </h2>
+                    @if ($formMenu && !$isCreateMode)
+                        <form method="POST" action="{{ route('admin.menus.destroy', $formMenu->id) }}"
+                              onsubmit="return confirm('Hapus menu ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" style="border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:8px;padding:6px 10px;cursor:pointer;">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </form>
                     @endif
-                </h2>
+                </div>
 
-                @if ($formMenu)
-                    <form method="POST" action="{{ route('admin.menus.destroy', $formMenu->id) }}"
-                          onsubmit="return confirm('Hapus menu ini?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit"
-                                title="Hapus menu"
-                                style="border:1px solid #fecaca; background:#fef2f2; color:#dc2626; border-radius:8px; padding:6px 9px; cursor:pointer; font-size:12px;">
-                            Hapus
-                        </button>
-                    </form>
-                @endif
+                <form method="POST" enctype="multipart/form-data"
+                      action="{{ ($formMenu && !$isCreateMode) ? route('admin.menus.update', $formMenu->id) : route('admin.menus.store') }}">
+                    @csrf
+                    @if ($formMenu && !$isCreateMode)
+                        @method('PUT')
+                    @endif
+
+                    <div class="mc-upload">
+                        <img src="{{ ($formMenu && !$isCreateMode) ? $formMenu->image_url : asset('images/Cappucino.png') }}"
+                             alt="Preview" class="mc-thumb" style="width:52px;height:52px;">
+                        <div style="flex:1;">
+                            <div style="font-size:12px;font-weight:700;">Foto Produk Menu</div>
+                            <div style="font-size:11px;color:#6b7b72;margin-bottom:5px;">Format JPG/PNG, maksimal 2 MB.</div>
+                            <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" style="font-size:11.5px;width:100%;">
+                        </div>
+                    </div>
+
+                    <div class="mc-field">
+                        <label>Nama Menu</label>
+                        <input type="text" name="name" required
+                               value="{{ old('name', ($formMenu && !$isCreateMode) ? $formMenu->name : '') }}">
+                    </div>
+
+                    <div class="mc-row-2 mc-field">
+                        <div>
+                            <label>Kategori</label>
+                            <select name="category" required>
+                                @foreach ($categories as $cat)
+                                    @php $currentCat = old('category', ($formMenu && !$isCreateMode) ? $formMenu->category : 'Kopi'); @endphp
+                                    <option value="{{ $cat }}" @selected($currentCat === $cat)>{{ $cat }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label>Varian</label>
+                            <input type="text" name="temp_option" placeholder="Contoh: Iced / Hot"
+                                   value="{{ old('temp_option', ($formMenu && !$isCreateMode) ? $formMenu->temp_option : '') }}">
+                        </div>
+                    </div>
+
+                    <div class="mc-row-2 mc-field">
+                        <div>
+                            <label>Harga (Rp)</label>
+                            <input type="number" name="price" min="0" step="500" required
+                                   value="{{ old('price', ($formMenu && !$isCreateMode) ? $formMenu->price : '') }}">
+                        </div>
+                        <div>
+                            <label>Stok Tersedia</label>
+                            <input type="number" name="stock" min="0" required
+                                   value="{{ old('stock', ($formMenu && !$isCreateMode) ? $formMenu->stock : 10) }}">
+                        </div>
+                    </div>
+
+                    <div class="mc-field">
+                        <label>Deskripsi Singkat</label>
+                        <textarea name="description" rows="2">{{ old('description', ($formMenu && !$isCreateMode) ? $formMenu->description : '') }}</textarea>
+                    </div>
+
+                    <div class="mc-actions">
+                        <a href="{{ route('admin.menus.index', ['category' => $selectedCategory, 'search' => $search]) }}" class="mc-btn-reset">Reset</a>
+                        <button type="submit" class="mc-btn-save">Simpan Menu</button>
+                    </div>
+                </form>
             </div>
-
-            <form method="POST"
-                  enctype="multipart/form-data"
-                  action="{{ $formMenu ? route('admin.menus.update', $formMenu->id) : route('admin.menus.store') }}">
-                @csrf
-                @if ($formMenu)
-                    @method('PUT')
-                @endif
-
-                <div class="upload-box">
-                    <div class="menu-thumb-box" style="width:52px; height:52px;">
-                        <img src="{{ $formMenu ? $formMenu->image_url : asset('images/americano (2).png') }}" alt="Preview Foto">
-                    </div>
-                    <div style="flex:1;">
-                        <div style="font-size:12px; font-weight:700; color:#132a1e;">Foto Produk Menu</div>
-                        <div style="font-size:11px; color:#6b7b72; margin-bottom:6px;">Format JPG/PNG, maksimal 2 MB.</div>
-                        <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" style="font-size:11.5px; width:100%;">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Nama Menu</label>
-                    <input type="text" name="name" class="form-control" required
-                           value="{{ old('name', $formMenu->name ?? '') }}">
-                </div>
-
-                <div class="form-row-2 form-group">
-                    <div>
-                        <label class="form-label">Kategori</label>
-                        <select name="category" class="form-control" required>
-                            @foreach ($categories as $cat)
-                                @php $currentCat = old('category', $formMenu->category ?? ($selectedCategory !== 'Semua' ? $selectedCategory : ($categories[0] ?? 'Kopi'))); @endphp
-                                <option value="{{ $cat }}" {{ $currentCat === $cat ? 'selected' : '' }}>
-                                    {{ $cat }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="form-label">Varian</label>
-                        <input type="text" name="temp_option" class="form-control"
-                               placeholder="Contoh: Iced / Hot"
-                               value="{{ old('temp_option', $formMenu->temp_option ?? '') }}">
-                    </div>
-                </div>
-
-                <div class="form-row-2 form-group">
-                    <div>
-                        <label class="form-label">Harga (Rp)</label>
-                        <input type="number" name="price" class="form-control" min="0" step="500" required
-                               value="{{ old('price', $formMenu->price ?? '') }}">
-                    </div>
-                    <div>
-                        <label class="form-label">Stok Tersedia</label>
-                        <input type="number" name="stock" class="form-control" min="0" required
-                               value="{{ old('stock', $formMenu->stock ?? 10) }}">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Deskripsi Singkat</label>
-                    <textarea name="description" rows="2" class="form-control">{{ old('description', $formMenu->description ?? '') }}</textarea>
-                </div>
-
-                <div class="form-actions">
-                    <a href="{{ route('admin.menus.index', ['category' => $selectedCategory, 'search' => $search]) }}"
-                       class="btn-reset">Reset</a>
-                    <button type="submit" class="btn-save">Simpan Menu</button>
-                </div>
-            </form>
         </div>
     </div>
 </div>

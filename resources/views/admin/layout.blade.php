@@ -83,8 +83,9 @@
         }
         .main-content {
             flex: 1;
-            padding: 24px 28px;
+            padding: 0;
             overflow-x: auto;
+            min-width: 0;
         }
         @media (max-width: 820px) {
             body { flex-direction: column; }

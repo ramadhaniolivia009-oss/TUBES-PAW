@@ -113,10 +113,11 @@ class AuthUserController extends Controller
     }
 
     $companyDomain = strtolower((string) config('moods_user.admin_company_domain', '@moodstation_cafe.com'));
+    $internalRoles = (array) config('moods_user.internal_roles', ['admin', 'kasir']);
 
-    if ($user->role === 'admin' && !str_ends_with($email, $companyDomain)) {
+    if (in_array($user->role, $internalRoles, true) && !str_ends_with($email, $companyDomain)) {
         return back()->withErrors([
-            'email' => "Login admin wajib memakai email company ({$companyDomain})."
+            'email' => "Login admin/kasir wajib memakai email company ({$companyDomain})."
         ])->withInput();
     }
 
@@ -130,7 +131,7 @@ class AuthUserController extends Controller
 
     $request->session()->regenerate();
 
-    if ($user->role === 'admin') {
+    if (in_array($user->role, $internalRoles, true)) {
         return redirect()->route('admin.internal');
     }
 
@@ -150,9 +151,10 @@ class AuthUserController extends Controller
     public function internalAdminArea(Request $request)
 {
     $user = $request->user();
+    $internalRoles = (array) config('moods_user.internal_roles', ['admin', 'kasir']);
 
-    if (!$user || $user->role !== 'admin' || (int) $user->is_active !== 1) {
-        abort(403, 'Akses ditolak: customer tidak diizinkan mengakses web internal admin.');
+    if (!$user || !in_array($user->role, $internalRoles, true) || (int) $user->is_active !== 1) {
+        abort(403, 'Akses ditolak: akun Anda tidak diizinkan mengakses web internal admin.');
     }
 
     return view('admin.dashboard', compact('user'));

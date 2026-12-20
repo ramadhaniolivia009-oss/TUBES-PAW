@@ -33,7 +33,7 @@ class AdminUserController extends Controller
                         ->orWhere('phone', 'like', "%{$search}%");
                 });
             })
-            ->when(in_array($role, ['customer', 'admin'], true), function ($query) use ($role) {
+            ->when(in_array($role, (array) config('moods_user.allowed_roles', ['customer', 'admin', 'kasir']), true), function ($query) use ($role) {
                 $query->where('role', $role);
             })
             ->orderBy('id')
