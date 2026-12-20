@@ -1,21 +1,21 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminCategoryTableController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\AuthUserController;
 use App\Http\Controllers\MenuController;
 use App\Http\Middleware\EnsureInternalAdmin;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 
 // 1. Halaman Utama
 Route::get('/', function () {
     return view('auth.welcome');
 })->name('home');
-
-
-// 2. Halaman Login Admin Desktop
 
 // 1b. Katalog Menu Customer
 Route::get('/menu', [MenuController::class, 'index'])->name('menus.index');
@@ -24,7 +24,6 @@ Route::get('/menu/{menu}', [MenuController::class, 'show'])
     ->name('menus.show');
 
 // 2. Halaman Login Admin Desktop ("Hai! Masuk Admin" sesuai Desktop-6)
-
 Route::get('/admin/login', function () {
     return view('admin.login');
 })->name('admin.login');
@@ -40,24 +39,41 @@ Route::post('/admin/login', function (Request $request) {
     ]);
 
     $email = strtolower(trim((string) $credentials['email']));
+    $companyDomain = strtolower((string) config('moods_user.admin_company_domain', '@moodstation_cafe.com'));
 
-    if (!str_ends_with($email, '@moodstation_cafe.com')) {
+    if (!str_ends_with($email, $companyDomain)) {
         return back()->withErrors([
-            'email' => 'Login admin wajib memakai email @moodstation_cafe.com.',
+            'email' => "Login admin wajib memakai email {$companyDomain}.",
         ])->withInput();
     }
 
-    if (Auth::attempt([
-        'email' => $credentials['email'],
-        'password' => $credentials['password'],
-    ], $request->boolean('remember'))) {
-        $request->session()->regenerate();
-        return redirect()->route('admin.dashboard');
+    $user = User::where('email', $email)->first();
+    $lockedPrefix = (string) config('moods_user.locked_password_prefix', 'LOCKED_');
+
+    if (!$user || str_starts_with((string) $user->password, $lockedPrefix) || !Hash::check($credentials['password'], $user->password)) {
+        return back()->withErrors([
+            'email' => 'Email atau kata sandi admin salah.',
+        ])->withInput();
     }
 
-    return back()->withErrors([
-        'email' => 'Email atau kata sandi admin salah.',
-    ])->withInput();
+    if ((int) $user->is_active !== 1) {
+        return back()->withErrors([
+            'email' => 'Akun admin belum aktif.',
+        ])->withInput();
+    }
+
+    $internalRoles = (array) config('moods_user.internal_roles', ['admin']);
+
+    if (!in_array($user->role, $internalRoles, true)) {
+        return back()->withErrors([
+            'email' => 'Akun ini tidak memiliki akses ke panel admin.',
+        ])->withInput();
+    }
+
+    Auth::login($user, $request->boolean('remember'));
+    $request->session()->regenerate();
+
+    return redirect()->route('admin.dashboard');
 })->name('admin.login.submit');
 
 // 3. Halaman Autentikasi Customer
@@ -93,13 +109,21 @@ Route::middleware('auth')->group(function () {
         Route::resource('users', AdminUserController::class)->except(['show']);
 
         // CRUD Menu Admin
-        Route::prefix('menu')->name('menus.')->group(function () {
+        Route::prefix('menus')->name('menus.')->group(function () {
             Route::get('/', [MenuController::class, 'adminIndex'])->name('index');
             Route::get('/create', [MenuController::class, 'create'])->name('create');
             Route::post('/', [MenuController::class, 'store'])->name('store');
             Route::get('/{menu}/edit', [MenuController::class, 'edit'])->name('edit');
             Route::put('/{menu}', [MenuController::class, 'update'])->name('update');
             Route::delete('/{menu}', [MenuController::class, 'destroy'])->name('destroy');
+        });
+
+        // Kategori & Meja / Layanan
+        Route::prefix('categories-tables')->name('categories_tables.')->group(function () {
+            Route::get('/', [AdminCategoryTableController::class, 'index'])->name('index');
+            Route::post('/', [AdminCategoryTableController::class, 'store'])->name('store');
+            Route::put('/{type}/{id}', [AdminCategoryTableController::class, 'update'])->name('update');
+            Route::delete('/{type}/{id}', [AdminCategoryTableController::class, 'destroy'])->name('destroy');
         });
     });
 
