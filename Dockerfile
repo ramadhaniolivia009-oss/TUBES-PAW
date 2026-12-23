@@ -12,4 +12,4 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
-CMD ["sh", "-c", "exec frankenphp php-server --listen 0.0.0.0:${PORT:-8080} --root /app/public"]
+CMD ["sh", "-c", "php artisan migrate --force && exec frankenphp php-server --listen 0.0.0.0:${PORT:-8080} --root /app/public"]
