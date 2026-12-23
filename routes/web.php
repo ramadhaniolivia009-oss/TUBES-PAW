@@ -132,13 +132,17 @@ Route::middleware('auth')->group(function () {
                 Route::put('/{type}/{id}', [AdminCategoryTableController::class, 'update'])->name('update');
                 Route::delete('/{type}/{id}', [AdminCategoryTableController::class, 'destroy'])->name('destroy');
             });
+
         });
 
-    // Rute lama dialihkan ke dashboard/users/orders
+        // Rute lama dialihkan ke dashboard/users/orders/menus/categories-tables
     Route::middleware(EnsureInternalAdmin::class)->group(function () {
         Route::get('/internal/admin', fn () => redirect()->route('admin.dashboard'))->name('admin.internal');
         Route::get('/internal/admin/stok', fn () => redirect()->route('admin.orders.index'))->name('admin.internal.stok');
+        Route::get('/internal/admin/mutasi', fn () => redirect()->route('admin.menus.index'))->name('admin.internal.mutasi');
+        Route::get('/internal/admin/opname', fn () => redirect()->route('admin.categories_tables.index'))->name('admin.internal.opname');
+        Route::get('/admin/orders', fn () => redirect()->route('admin.orders.index'));
         Route::get('/internal/admin/users', fn () => redirect()->route('admin.users.index'))->name('admin.users');
         Route::get('/admin/internal', fn () => redirect()->route('admin.dashboard'))->name('admin.internal.home');
     });
-});
+}); 
