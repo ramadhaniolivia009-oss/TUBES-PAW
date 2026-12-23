@@ -97,39 +97,46 @@ Route::post('/auth/logout', function (Request $request) {
 
 // 4. Area Customer & Admin setelah Login
 Route::middleware('auth')->group(function () {
-    Route::get('/internal/admin/stok', fn () => redirect()->route('admin.orders.index'))
-    ->middleware(EnsureInternalAdmin::class)
-    ->name('admin.internal.stok');
     Route::get('/customer', [AuthUserController::class, 'customerArea'])->name('customer.external');
     Route::get('/customer/home', [AuthUserController::class, 'customerArea'])->name('customer.home');
 
-    // Dashboard, Pesanan, CRUD User & Menu Admin
-    Route::prefix('admin')->middleware(EnsureInternalAdmin::class)->name('admin.')->group(function () {
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('dashboard');
+    // Dashboard, Pesanan, Kategori & Meja, CRUD User & Menu Admin
+    Route::prefix('admin')
+        ->middleware(EnsureInternalAdmin::class)
+        ->name('admin.')
+        ->group(function () {
+            Route::get('/dashboard', function () {
+                return view('admin.dashboard');
+            })->name('dashboard');
 
-        Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
-        Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
-        Route::delete('/pesanan/{order}', [OrderController::class, 'destroy'])->name('orders.destroy');
+            Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
+            Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
+            Route::delete('/pesanan/{order}', [OrderController::class, 'destroy'])->name('orders.destroy');
 
-        Route::resource('users', AdminUserController::class)->except(['show']);
+            Route::get('/categories-tables', function () {
+                return view('admin.categories-tables');
+            })->name('categories-tables.index');
 
-        // CRUD Menu Admin
-        Route::prefix('menu')->name('menus.')->group(function () {
-            Route::get('/', [MenuController::class, 'adminIndex'])->name('index');
-            Route::get('/create', [MenuController::class, 'create'])->name('create');
-            Route::post('/', [MenuController::class, 'store'])->name('store');
-            Route::get('/{menu}/edit', [MenuController::class, 'edit'])->name('edit');
-            Route::put('/{menu}', [MenuController::class, 'update'])->name('update');
-            Route::delete('/{menu}', [MenuController::class, 'destroy'])->name('destroy');
+            Route::resource('users', AdminUserController::class)->except(['show']);
+
+            // CRUD Menu Admin
+            Route::prefix('menu')->name('menus.')->group(function () {
+                Route::get('/', [MenuController::class, 'adminIndex'])->name('index');
+                Route::get('/create', [MenuController::class, 'create'])->name('create');
+                Route::post('/', [MenuController::class, 'store'])->name('store');
+                Route::get('/{menu}/edit', [MenuController::class, 'edit'])->name('edit');
+                Route::put('/{menu}', [MenuController::class, 'update'])->name('update');
+                Route::delete('/{menu}', [MenuController::class, 'destroy'])->name('destroy');
+            });
         });
-    });
 
-    // Rute lama dialihkan ke dashboard/users
-    Route::get('/internal/admin', fn () => redirect()->route('admin.dashboard'))->name('admin.internal');
-    Route::get('/internal/admin/users', fn () => redirect()->route('admin.users.index'))->name('admin.users');
-    Route::get('/admin/internal', fn () => redirect()->route('admin.dashboard'))->name('admin.internal.home');
+    // Rute lama dialihkan ke dashboard/users/orders
+    Route::middleware(EnsureInternalAdmin::class)->group(function () {
+        Route::get('/internal/admin', fn () => redirect()->route('admin.dashboard'))->name('admin.internal');
+        Route::get('/internal/admin/stok', fn () => redirect()->route('admin.orders.index'))->name('admin.internal.stok');
+        Route::get('/internal/admin/users', fn () => redirect()->route('admin.users.index'))->name('admin.users');
+        Route::get('/admin/internal', fn () => redirect()->route('admin.dashboard'))->name('admin.internal.home');
+    });
 });
 
 // 5. REST API Users
