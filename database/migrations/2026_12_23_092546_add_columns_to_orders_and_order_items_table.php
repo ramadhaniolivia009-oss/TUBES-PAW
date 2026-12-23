@@ -40,8 +40,7 @@ return new class extends Migration
 
         Schema::table('order_items', function (Blueprint $table) {
             if (!Schema::hasColumn('order_items', 'order_id')) {
-                $table->foreignId('order_id')->constrained('orders')->cascadeOnDelete()->after('id');
-            }
+                $table->foreignId('order_id')->after('id')->constrained('orders')->cascadeOnDelete();            }
             if (!Schema::hasColumn('order_items', 'menu_name')) {
                 $table->string('menu_name', 150)->nullable()->after('order_id');
             }
