@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminCategoryTableController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Api\UserApiController;
@@ -117,6 +118,7 @@ Route::middleware('auth')->group(function () {
                 return view('admin.categories-tables');
             })->name('categories-tables.index');
 
+<<<<<<< HEAD
             Route::resource('users', AdminUserController::class)->except(['show']);
 
             // CRUD Menu Admin
@@ -129,6 +131,26 @@ Route::middleware('auth')->group(function () {
                 Route::delete('/{menu}', [MenuController::class, 'destroy'])->name('destroy');
             });
         });
+=======
+        // CRUD Menu Admin
+        Route::prefix('menus')->name('menus.')->group(function () {
+            Route::get('/', [MenuController::class, 'adminIndex'])->name('index');
+            Route::get('/create', [MenuController::class, 'create'])->name('create');
+            Route::post('/', [MenuController::class, 'store'])->name('store');
+            Route::get('/{menu}/edit', [MenuController::class, 'edit'])->name('edit');
+            Route::put('/{menu}', [MenuController::class, 'update'])->name('update');
+            Route::delete('/{menu}', [MenuController::class, 'destroy'])->name('destroy');
+        });
+
+        // Kategori & Meja / Layanan
+        Route::prefix('categories-tables')->name('categories_tables.')->group(function () {
+            Route::get('/', [AdminCategoryTableController::class, 'index'])->name('index');
+            Route::post('/', [AdminCategoryTableController::class, 'store'])->name('store');
+            Route::put('/{type}/{id}', [AdminCategoryTableController::class, 'update'])->name('update');
+            Route::delete('/{type}/{id}', [AdminCategoryTableController::class, 'destroy'])->name('destroy');
+        });
+    });
+>>>>>>> 00a8bc95639e9d575481bc8411efdaaea28c7eca
 
     // Rute lama dialihkan ke dashboard/users/orders
     Route::middleware(EnsureInternalAdmin::class)->group(function () {
